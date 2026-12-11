@@ -760,7 +760,7 @@ setInterval(()=>{if(SY.pend&&!modal.innerHTML&&!(document.activeElement&&/INPUT|
 function rerenderAdmin(){if(view==='admin'&&!modal.innerHTML)render()}
 async function syncStop(){try{SY.unsub.forEach(x=>x());SY.unsub=[];SY.ready=false}catch(e){}SY.user=null;SY.st='off';FAM='';SY.last={};SY.lastPic=new Set();try{localStorage.removeItem('mf-sync');localStorage.removeItem('mf-code')}catch(e){}rerenderAdmin()}
 function syncHtml(){const inClaude=!/github\.io$|^localhost$/.test(location.hostname);
-  let h='<section class="sec"><h2>Synchronisation</h2>';
+  let h='<section class="psec"><div class="phd"><h2>Synchronisation</h2></div>';
   if(inClaude)return h+'<p>La synchro entre la tablette et les téléphones marche dans l’app installée (miamots.github.io/ma-famille).</p></section>';
   if(!FAM)return h+'<p>Pour voir les mêmes listes sur la tablette et vos téléphones, ouvre le lien de famille sur cet appareil, ou colle le code de famille ici.</p><div class="addrow"><input class="inp" id="syCode" placeholder="Code de famille" autocomplete="off" style="flex:1"><button class="pbtn" id="syIn">Brancher</button></div></section>';
   h+='<p><b>'+esc(syncStatus())+'</b></p>';
@@ -768,22 +768,30 @@ function syncHtml(){const inClaude=!/github\.io$|^localhost$/.test(location.host
   if(SY.st==='err')h+='<p class="einfo">'+esc(SY.err)+'</p>';
   h+='<div class="row" style="justify-content:flex-start">'+(SY.st==='err'||SY.st==='denied'||SY.st==='off'?'<button class="pbtn" id="syRetry">Réessayer</button>':'')+'<button class="pbtn ghost" id="syOut">Débrancher cet appareil</button></div></section>';return h}
 
+function memberModal(m){
+  const draw=()=>{open('<div class="mmhd">'+av(m,96)+'<h3>'+esc(m.name)+'</h3></div><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><label class="pbtn ghost phadd">'+(m.photo?'Changer la photo':'Choisir une photo')+'<input type="file" accept="image/*" id="mmPh" hidden></label>'+(m.photoSrc?'<button class="pbtn ghost" id="mmCrop">Recadrer et zoomer</button>':'')+(m.photo?'<button class="pbtn ghost" id="mmNo">Retirer la photo</button>':'')+'</div><span class="fld">Ou un dessin</span><div class="avpick">'+Object.keys(AVS).map(k=>'<button class="avp'+(!m.photo&&m.avatar===k?' on':'')+'" data-av="'+k+'" aria-label="Dessin '+k+'">'+avSvg({avatar:k,color:m.color})+'</button>').join('')+'</div><div class="row">'+(S.members.length>1?'<button class="pbtn red" id="mmDel" style="margin-right:auto">Retirer '+esc(m.name)+'</button>':'')+'<button class="pbtn" data-close>Terminé</button></div>');
+    modal.querySelector('#mmPh').onchange=e=>{const f=e.target.files[0];if(f)photo(f,m)}};
+  draw();
+  modal.onclick=e=>{const a=e.target.closest('[data-av]');if(a){m.avatar=a.dataset.av;m.photo=null;save();render();draw();return}
+    if(e.target.closest('#mmCrop')){memCrop(m.photoSrc,m);return}
+    if(e.target.closest('#mmNo')){m.photo=null;m.photoSrc=null;save();render();draw();return}
+    if(e.target.closest('#mmDel')){S.members=S.members.filter(x=>x.id!==m.id);save();close();render();return}
+    if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
 function renderAdmin(){
-  const td=today();
-  let h=syncHtml()+'<section class="sec"><h2>La famille</h2><p>Choisis un dessin ou ajoute une photo, que tu peux recadrer.</p>';
-  h+=S.members.map(m=>'<div class="mem" data-m="'+m.id+'">'+av(m,56)+'<input class="inp" data-k="name" value="'+esc(m.name)+'" aria-label="Nom"><input type="color" data-k="color" value="'+esc(m.color)+'" aria-label="Couleur"><label class="pbtn ghost" style="display:inline-flex;align-items:center">Photo<input type="file" accept="image/*" data-k="photo" hidden></label>'+(m.photoSrc?'<button class="pbtn ghost" data-k="recrop">Recadrer</button>':'')+(m.photo?'<button class="pbtn ghost" data-k="nophoto">Retirer la photo</button>':'')+'<div class="avpick">'+Object.keys(AVS).map(k=>'<button class="avp'+(!m.photo&&m.avatar===k?' on':'')+'" data-k="av:'+k+'" aria-label="Dessin '+k+'">'+avSvg({avatar:k,color:m.color})+'</button>').join('')+'</div>'+(S.members.length>1?'<button class="pbtn ghost" data-k="del" aria-label="Retirer '+esc(m.name)+'">Retirer</button>':'')+'</div>').join('');
-  h+='<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="addMem">Ajouter une personne</button></div></section>';
-  h+='<section class="sec"><h2>La météo</h2><p>Ta ville, pour afficher la météo à côté de la date.'+(S.wxLoc?' Actuellement : <b>'+esc(S.wxLoc.name)+'</b>.':'')+'</p><div class="addrow"><input class="inp" id="wxCity" placeholder="Ex. : Joliette" value="'+esc(S.wxLoc?S.wxLoc.q:'')+'"><button class="sbtn pri" id="wxFind">Trouver</button>'+(S.wxLoc?'<button class="sbtn" id="wxOff" style="background:var(--soft)">Retirer</button>':'')+'</div><p id="wxMsg" class="note" style="margin-top:6px"></p></section>';
-  {const hh=S.homeHide||[];h+='<section class="sec"><h2>L\u2019accueil</h2><p>Photo de famille, à côté des icônes.</p><div class="addrow">'+(S.famPhoto?'<img src="'+S.famPhoto+'" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:8px;mix-blend-mode:normal">':'')+'<label class="pbtn ghost phadd">'+(S.famPhoto?'Changer la photo':'Ajouter une photo')+'<input type="file" accept="image/*" id="famIn" hidden></label>'+(S.famSrc?'<button class="pbtn ghost" id="famCrop">Recadrer</button>':'')+(S.famPhoto?'<button class="pbtn ghost" id="famOff">Retirer</button>':'')+'</div><p style="margin-top:16px">Coche les icônes à afficher sur l\u2019accueil.</p><table class="tt2"><tbody>'+HOMET.concat([['clo','Vêtements selon la météo'],['anim','Animation de la météo (neige, pluie, soleil)']]).map(t=>'<tr><td class="c1"><input type="checkbox" class="ckb" data-hh="'+t[0]+'"'+(hh.includes(t[0])?'':' checked')+' aria-label="'+t[1]+'"></td><td>'+t[1]+'</td></tr>').join('')+'</tbody></table></section>'}
-  {const P=S.pics||{},ks=Object.keys(P);if(ks.length)h+='<section class="sec"><h2>Nos photos</h2><p>Les photos ajoutées aux tâches, routines, calendrier, repas et épicerie.</p><div class="emorow">'+ks.map(k=>'<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><img src="'+P[k]+'" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;mix-blend-mode:normal"><button class="pbtn ghost" data-pdel="'+k+'" style="min-height:36px;padding:0 12px">Retirer</button></span>').join('')+'</div></section>'}
-  {const L=emoUsed();h+='<section class="sec"><h2>Les emojis utilisés</h2><p>Pour savoir quels dessins faire. Exporte la liste et garde-la dans une note.</p>'+(L.length?'<ul class="emol">'+L.map(([x,n])=>'<li><b>'+esc(x)+'</b><span>'+esc(n.join(', ')||'(sans nom)')+'</span></li>').join('')+'</ul>':'<p class="note">Aucun emoji pour l\u2019instant.</p>')+'<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="emoCopy">Copier la liste</button>'+(navigator.share?'<button class="pbtn ghost" id="emoShare">Partager</button>':'')+'</div><p id="emoMsg"></p></section>'}
-  h+='<section class="sec"><p style="margin:0">Chaque onglet a aussi sa propre roue de réglages, en haut à droite : tâches, routines, calendrier, repas et épicerie.</p>';
-  h+='</section><section class="sec"><h2>Copie de sécurité</h2><p class="pfoot" style="margin:0 0 6px">Version de l’app : 2026-12-11 g</p><p> Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="bkCopy">Copier ma copie</button><button class="pbtn ghost" id="bkLoad">Remettre la copie collée</button><button class="pbtn red" id="reset">Tout recommencer</button></div><p id="bkMsg" style="margin-top:10px"></p></section>';
-  h+='<div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div>';
+  const hh=S.homeHide||[],hd=(t,btn)=>'<div class="phd"><h2>'+t+'</h2>'+(btn||'')+'</div>';
+  let h='<div class="adm">'+syncHtml();
+  h+='<section class="psec">'+hd('La famille','<button class="padd" id="addMem">+ Ajouter</button>')+'<div class="qtab"><div class="qrow famrow qhd"><span></span><span>Nom</span><span>Couleur</span><span></span></div>'+S.members.map(m=>'<div class="qrow famrow" data-m="'+m.id+'"><button class="famav" data-mav="'+m.id+'" aria-label="Photo ou dessin de '+esc(m.name)+'">'+av(m,34)+'</button><input class="inp" data-k="name" value="'+esc(m.name)+'" aria-label="Nom"><span class="famc"><input type="color" data-k="color" value="'+esc(m.color)+'" aria-label="Couleur de '+esc(m.name)+'"></span><button class="bx" data-mav="'+m.id+'" aria-label="Modifier">›</button></div>').join('')+'</div><p class="pfoot">Touche une photo pour la changer, la recadrer ou choisir un dessin.</p></section>';
+  const opts=HOMET.map(t=>[t[0],t[1]]).concat([['search','Loupe : poser une question'],['call','Combiné : appeler avec Messenger Kids'],['clo','Vêtements selon la météo'],['anim','Animation de la météo']]);
+  h+='<section class="psec">'+hd('L’accueil')+'<div class="qtab"><div class="qrow famph"><span class="fpimg">'+(S.famPhoto?'<img src="'+S.famPhoto+'" alt="">':'')+'</span><span>Photo de famille</span><span class="fpact"><label class="padd phadd">'+(S.famPhoto?'Changer':'Ajouter')+'<input type="file" accept="image/*" id="famIn" hidden></label>'+(S.famSrc?'<button class="padd" id="famCrop">Recadrer</button>':'')+(S.famPhoto?'<button class="padd" id="famOff">Retirer</button>':'')+'</span></div></div><div class="qtab" style="margin-top:10px"><div class="qrow optrow qhd"><span></span><span>Afficher sur l’accueil</span></div>'+opts.map(t=>'<label class="qrow optrow"><input type="checkbox" class="bck" data-hh="'+t[0]+'"'+(hh.includes(t[0])?'':' checked')+'><span>'+t[1]+'</span></label>').join('')+'</div></section>';
+  h+='<section class="psec">'+hd('La météo')+'<div class="addrow"><input class="inp" id="wxCity" placeholder="Ta ville, ex. : Joliette" value="'+esc(S.wxLoc?S.wxLoc.q:'')+'" style="flex:1"><button class="sbtn pri" id="wxFind">Trouver</button>'+(S.wxLoc?'<button class="sbtn" id="wxOff">Retirer</button>':'')+'</div><p id="wxMsg" class="pfoot">'+(S.wxLoc?'Actuellement : '+esc(S.wxLoc.name)+'.':'')+'</p></section>';
+  {const P=S.pics||{},ks=Object.keys(P);if(ks.length)h+='<details class="pdet"><summary>Nos photos <small>'+ks.length+'</small></summary><div class="emorow" style="margin-top:10px">'+ks.map(k=>'<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><img src="'+P[k]+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;mix-blend-mode:normal"><button class="padd" data-pdel="'+k+'">Retirer</button></span>').join('')+'</div></details>'}
+  {const L=emoUsed();h+='<details class="pdet"><summary>Les emojis utilisés <small>'+L.length+'</small></summary><p class="pfoot">Pour savoir quels dessins faire.</p>'+(L.length?'<ul class="emol">'+L.map(([x,n])=>'<li><b>'+esc(x)+'</b><span>'+esc(n.join(', ')||'(sans nom)')+'</span></li>').join('')+'</ul>':'')+'<div class="row" style="justify-content:flex-start"><button class="sbtn" id="emoCopy">Copier la liste</button>'+(navigator.share?'<button class="sbtn" id="emoShare">Partager</button>':'')+'</div><p id="emoMsg" class="pfoot"></p></details>'}
+  h+='<details class="pdet"><summary>Copie de sécurité</summary><p class="pfoot">Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sbtn" id="bkCopy">Copier ma copie</button><button class="sbtn" id="bkLoad">Remettre la copie collée</button><button class="sbtn" id="reset" style="color:#9A2E25">Tout recommencer</button></div><p id="bkMsg" class="pfoot"></p></details>';
+  h+='<p class="pfoot" style="margin-top:18px">Chaque onglet a aussi sa propre roue de réglages. Version de l’app : 2026-12-11 i</p><div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div></div>';
   main.innerHTML=h;
 }
 
-function render(){norm();document.body.classList.toggle('onhome',view==='home');if(view==='home'){window.scrollTo(0,0);main.scrollTop=0}header();const V={redit:renderREdit,cedit:renderCEdit,rpedit:renderRPEdit,tedit:renderTEdit,routine:renderRout,listes:renderRout,checkin:renderCheckin,babillard:renderBab,parents:renderPar,home:renderHome,today:renderToday,did:renderDid,admin:renderAdmin,repas:renderRepas,epicerie:renderEpi,cal:renderCal,mammy:renderMammy,medit:renderMEdit};(V[view]||renderHome)()}
+function render(){norm();document.body.classList.toggle('onhome',view==='home');{const hh=S.homeHide||[];document.body.classList.toggle('nosearch',hh.includes('search'));document.body.classList.toggle('nocall',hh.includes('call'))}if(view==='home'){window.scrollTo(0,0);main.scrollTop=0}header();const V={redit:renderREdit,cedit:renderCEdit,rpedit:renderRPEdit,tedit:renderTEdit,routine:renderRout,listes:renderRout,checkin:renderCheckin,babillard:renderBab,parents:renderPar,home:renderHome,today:renderToday,did:renderDid,admin:renderAdmin,repas:renderRepas,epicerie:renderEpi,cal:renderCal,mammy:renderMammy,medit:renderMEdit};(V[view]||renderHome)()}
 
 function close(){modal.innerHTML=''}
 function open(html){modal.innerHTML='<div class="mbg" id="mbg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';const f=modal.querySelector('button,input');if(f)f.focus()}
@@ -900,7 +908,7 @@ function clothes(w){const t=(w.min+w.max)/2,c=[w.code,w.dcode].filter(x=>x!=null
   if(rain){L.splice(1,0,['emo:☔','Imperméable']);if(!L.some(x=>x[0]==='botte'))L.splice(2,0,['botte','Bottes de pluie'])}
   return L.slice(0,3)}
 function clothesHtml(){const w=S.wx;if((S.homeHide||[]).includes('clo')||!S.wxLoc||!w||w.min==null)return'';return'<div class="hclo" aria-label="Comment s’habiller">'+clothes(w).map(([k,n])=>'<span class="clo">'+pic(k)+'<small>'+esc(n)+'</small></span>').join('')+'</div>'}
-function getWx(){if(wxBusy||!S.wxLoc)return;wxBusy=true;const L=S.wxLoc;fetch('https://api.open-meteo.com/v1/forecast?latitude='+L.lat+'&longitude='+L.lon+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&forecast_days=1').then(r=>r.json()).then(j=>{S.wx={t:Date.now(),temp:j.current.temperature_2m,code:j.current.weather_code,min:j.daily.temperature_2m_min[0],max:j.daily.temperature_2m_max[0],dcode:(j.daily.weather_code||[])[0],pop:(j.daily.precipitation_probability_max||[])[0]};save();if(view==='home')render()}).catch(()=>{}).finally(()=>{wxBusy=false})}
+function getWx(){if(wxBusy||!S.wxLoc)return;wxBusy=true;const L=S.wxLoc;fetch('https://api.open-meteo.com/v1/forecast?latitude='+L.lat+'&longitude='+L.lon+'&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&forecast_days=1').then(r=>r.json()).then(j=>{S.wx={t:Date.now(),temp:j.current.temperature_2m,code:j.current.weather_code,wind:j.current.wind_speed_10m,min:j.daily.temperature_2m_min[0],max:j.daily.temperature_2m_max[0],dcode:(j.daily.weather_code||[])[0],pop:(j.daily.precipitation_probability_max||[])[0]};save();if(view==='home')render()}).catch(()=>{}).finally(()=>{wxBusy=false})}
 const HOMET=[['today','Tâches','h_taches'],['routine','Routines','h_routines'],['listes','Listes','h_listes'],['cal','Calendrier','h_cal'],['repas','Repas','h_repas'],['epicerie','Épicerie','h_epicerie'],['babillard','Babillard','h_babillard'],['mammy','Mammy','h_mammy'],['parents','Parents','h_parents']];
 const WIDE=['repas','epicerie'];
 function homeOrder(vis){const n=vis.length,wide=innerWidth>innerHeight&&innerWidth>760,per=n>6?(wide?5:3):n===4?4:Math.min(3,n)||1,sp=60/per,out=[];for(let r=0;r*per<n;r++){const row=vis.slice(r*per,r*per+per),s0=1+(60-sp*row.length)/2;row.forEach((t,i)=>out.push([t,(s0+i*sp)+' / span '+sp]))}return out}
@@ -933,10 +941,16 @@ function wxScene(){const w=S.wx;if(!S.wxLoc||!w||(S.homeHide||[]).includes('anim
   if(clouds)h+='<b class="cl c1"></b><b class="cl c2"></b>';
   if(night&&!snow&&!rain)h+='<b class="moon"></b>';
   return h+'</div>'}
+function natureHtml(){const mo=new Date().getMonth(),sea=mo===11||mo<=1?'hiver':mo<=4?'print':mo<=7?'ete':'aut',w=S.wxLoc&&S.wx?S.wx:null;
+  let b={hiver:'b_neige',print:'b_print',ete:'b_ete',aut:'b_aut'}[sea],t='';
+  if(w){const c=w.code,ice=[56,57,66,67].includes(c)||w.temp<=-15,snow=(c>=71&&c<=77)||c===85||c===86,rain=(c>=51&&c<=65)||(c>=80&&c<=82)||c>=95;
+    if(ice){b='b_glace';t='t_glace'}else if(snow){b='b_neige';t='t_neige'}else if(rain){if(sea==='aut')b='b_pluie';t='t_pluie'}
+    if(!t&&(w.wind||0)>=35)t='t_vent'}
+  return'<img class="branch" src="img/'+b+'.jpg" alt="" aria-hidden="true" draggable="false">'+(t?'<img class="wtree" src="img/'+t+'.jpg" alt="" aria-hidden="true" draggable="false">':'')}
 function renderHome(){
   const hid=S.homeHide||[],vis=HOMET.filter(t=>!hid.includes(t[0]));
   const dd=new Date(),ds=cap(dd.toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-  main.innerHTML='<div class="home2">'+wxScene()+'<img class="pine" src="img/h_pine.webp" alt="" aria-hidden="true"><div class="htitle"><h1>Notre famille</h1><p class="hdate"><span>'+esc(ds)+'</span><span class="hclock" id="hClock">'+clockTxt()+'</span>'+wxHtml()+'</p>'+clothesHtml()+todayStrip()+'</div><div class="hfam">'+(S.famPhoto?'<figure class="fam"><img src="'+S.famPhoto+'" alt="Notre famille" draggable="false"></figure>':'')+'<div class="hgrid n'+vis.length+(vis.length>6?' many':'')+'">'+homeOrder(vis).map(([t,st])=>'<button class="htile'+(WIDE.includes(t[0])?' hw':'')+'" style="grid-column:'+st+'" data-go="'+t[0]+'"><img src="img/'+t[2]+'.webp" alt="" draggable="false"><span class="hlab">'+t[1]+'</span></button>').join('')+'</div></div></div>';
+  main.innerHTML='<div class="home2">'+wxScene()+''+natureHtml()+'<div class="htitle"><h1>Notre famille</h1><p class="hdate"><span>'+esc(ds)+'</span><span class="hclock" id="hClock">'+clockTxt()+'</span>'+wxHtml()+'</p>'+clothesHtml()+todayStrip()+'</div><div class="hfam">'+(S.famPhoto?'<figure class="fam"><img src="'+S.famPhoto+'" alt="Notre famille" draggable="false"></figure>':'')+'<div class="hgrid n'+vis.length+(vis.length>6?' many':'')+'">'+homeOrder(vis).map(([t,st])=>'<button class="htile'+(WIDE.includes(t[0])?' hw':'')+'" style="grid-column:'+st+'" data-go="'+t[0]+'"><img src="img/'+t[2]+'.webp" alt="" draggable="false"><span class="hlab">'+t[1]+'</span></button>').join('')+'</div></div></div>';
 }
 
 let calM=0,calMode='mois',calDay=null;
@@ -1382,6 +1396,7 @@ main.addEventListener('click',e=>{
   const ed=e.target.closest('[data-edit]');if(ed){editTask(S.tasks.find(x=>x.id===ed.dataset.edit));return}
   if(e.target.id==='addTask'){editTask(null);return}
   if(e.target.id==='closeAdmin'){view='home';render();return}
+  const mav=e.target.closest('[data-mav]');if(mav){const m=mem(mav.dataset.mav);if(m)memberModal(m);return}
 
   if(e.target.id==='syIn'){const v=(document.getElementById('syCode').value||'').trim().replace(/^.*famille=/,'');if(v.length<12){toast('Code trop court');return}FAM=v;try{localStorage.setItem('mf-code',v)}catch(er){}syncStart(true);return}
   if(e.target.id==='syRetry'){syncStart(true);return}
@@ -1604,7 +1619,7 @@ html{overscroll-behavior:none}
 .wxs .c1{top:40px;width:260px;left:-280px;animation:drift 90s linear infinite}.wxs .c2{top:110px;width:200px;left:-220px;animation:drift 120s linear -50s infinite;opacity:.8}
 @keyframes drift{to{transform:translateX(calc(100vw + 560px))}}
 .wxs.cloud{background:linear-gradient(180deg,rgba(214,222,230,.35),transparent 40%)}
-.wxs .moon{position:absolute;top:28px;right:180px;width:46px;height:46px;border-radius:50%;box-shadow:-10px 6px 0 2px #E9E3C9;opacity:.8}
+.wxs .moon{position:absolute;top:30px;right:300px;width:46px;height:46px;border-radius:50%;box-shadow:-10px 6px 0 2px #E9E3C9;opacity:.8}
 .wxs.night{background:linear-gradient(180deg,rgba(60,75,110,.10),transparent 45%)}
 .wxs .snowcap{position:absolute;left:0;top:0;width:260px;height:180px;background:radial-gradient(ellipse 60px 10px at 70px 40px,#fff 60%,transparent 62%),radial-gradient(ellipse 50px 8px at 150px 30px,#fff 60%,transparent 62%),radial-gradient(ellipse 40px 7px at 60px 110px,#fff 60%,transparent 62%),radial-gradient(ellipse 36px 6px at 200px 18px,#fff 60%,transparent 62%);opacity:.85;z-index:2}
 .home2 .htitle,.home2 .hfam{position:relative;z-index:1}.home2 .pine{z-index:1}
@@ -1621,6 +1636,25 @@ html{overscroll-behavior:none}
 /* tuiles d'accueil plus grandes */
 .hgrid.many{max-width:min(1150px,calc((100vh - 385px)*2.3),100%)!important}
 .hgrid.many .hlab{font-size:clamp(13px,1.8vh,16px)!important;padding:2px 10px!important}
+
+body.nosearch #hSearch,body.nocall #hCall{display:none!important}
+.adm{max-width:760px;margin:0 auto}
+.adm .psec{margin-bottom:26px}
+main .qrow.famrow{grid-template-columns:52px 1fr 70px 40px;min-height:50px}
+.famav{border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center}.famav svg,.famav img{width:34px!important;height:34px!important}
+.famc{display:flex!important;align-items:center;justify-content:center;padding:0!important}.famc input{width:30px;height:30px;border:1px solid var(--line);border-radius:8px;padding:0;background:none}
+main .qrow.famrow .bx{font-size:22px}
+main .qrow.famph{grid-template-columns:62px 1fr auto;min-height:62px}
+.fpimg{display:flex!important;align-items:center;justify-content:center;padding:0!important}.fpimg img{width:44px;height:52px;object-fit:cover;border-radius:6px;mix-blend-mode:normal}
+.fpact{display:flex!important;gap:14px;align-items:center;padding:0 12px!important}
+main .qrow.optrow{grid-template-columns:44px 1fr;min-height:42px;cursor:pointer}
+.pdet{border-top:1px solid var(--line);padding:12px 2px}.pdet summary{font-family:var(--serif);font-size:20px;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.pdet summary::-webkit-details-marker{display:none}.pdet summary::after{content:"›";margin-left:auto;color:var(--muted);transition:transform .2s}.pdet[open] summary::after{transform:rotate(90deg)}.pdet summary small{font-family:Andika,sans-serif;font-size:13px;color:var(--muted);background:var(--soft);border-radius:999px;padding:0 8px}
+.mmhd{display:flex;align-items:center;gap:16px;margin-bottom:12px}.mmhd svg,.mmhd img{width:96px!important;height:96px!important}.mmhd h3{margin:0}
+
+.home2 .branch{position:fixed;top:0;left:0;width:min(470px,37vw);height:auto;mix-blend-mode:multiply!important;pointer-events:none;z-index:0}
+.home2 .branch{-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 98%),linear-gradient(to right,#000 70%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,#000 55%,transparent 98%),linear-gradient(to right,#000 70%,transparent 100%);mask-composite:intersect}
+.home2 .wtree{display:none}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){.home2 .wtree{display:block;position:fixed;left:1vw;bottom:0;width:min(230px,16vw);height:auto;mix-blend-mode:multiply!important;pointer-events:none;z-index:0}}
 </style>
 <script>if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
