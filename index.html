@@ -48,7 +48,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
   <div class="date" id="date">Aujourd'hui<small>&nbsp;</small></div>
   <nav class="nav" aria-label="Vues">
     <span class="nav" id="taskNav"><span class="people" id="people"></span></span><button class="btn cog" id="tabGear" aria-label="Réglages de cet onglet (garder le doigt une seconde)" title="Garder le doigt une seconde"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 5h10l2 7 5 2 6-4 7 7-4 6 2 5 7 2v10l-7 2-2 5 4 6-7 7-6-4-5 2-2 7H27l-2-7-5-2-6 4-7-7 4-6-2-5-7-2V27l7-2 2-5-4-6 7-7 6 4 5-2z" fill="#2F2A24"/><circle cx="32" cy="32" r="9" fill="#FBF5EA"/></svg></button><button class="btn" id="tabDone">Terminé</button>
-    <button class="hact homeonly" id="hSearch" aria-label="Chercher sur Google"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="hact homeonly" id="hCall" aria-label="Appeler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6V19a2 2 0 0 1-2 2A16 16 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg></button><button class="btn gear" id="gear" aria-label="Réglages des parents (garder le doigt une seconde)" title="Garder le doigt une seconde"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 5h10l2 7 5 2 6-4 7 7-4 6 2 5 7 2v10l-7 2-2 5 4 6-7 7-6-4-5 2-2 7H27l-2-7-5-2-6 4-7-7 4-6-2-5-7-2V27l7-2 2-5-4-6 7-7 6 4 5-2z" fill="#2F2A24"/><circle cx="32" cy="32" r="9" fill="#FBF5EA"/></svg><span id="gearTx">Réglages</span></button>
+    <button class="hact homeonly" id="hSearch" aria-label="Poser une question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="hact homeonly" id="hCall" aria-label="Appeler Maman ou Papa avec Messenger Kids"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6V19a2 2 0 0 1-2 2A16 16 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg></button><button class="btn gear" id="gear" aria-label="Réglages des parents (garder le doigt une seconde)" title="Garder le doigt une seconde"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 5h10l2 7 5 2 6-4 7 7-4 6 2 5 7 2v10l-7 2-2 5 4 6-7 7-6-4-5 2-2 7H27l-2-7-5-2-6 4-7-7 4-6-2-5-7-2V27l7-2 2-5-4-6 7-7 6 4 5-2z" fill="#2F2A24"/><circle cx="32" cy="32" r="9" fill="#FBF5EA"/></svg><span id="gearTx">Réglages</span></button>
   </nav>
 </header>
 
@@ -619,8 +619,7 @@ function renderToday(){
   const counts={};vis.forEach(x=>{if(!x.s.done)counts[x.t.room]=(counts[x.t.room]||0)+1});
   const rooms=roomsSorted().filter(r=>vis.some(x=>x.t.room===r.id));
   if(filt!=='all'&&!rooms.some(r=>r.id===filt))filt='all';
-  let h='<div class="chips" role="tablist"><button class="chip'+(filt==='all'?' on':'')+'" data-f="all" style="padding-left:16px">Tout</button>';
-  h+=rooms.map(r=>'<button class="chip'+(filt===r.id?' on':'')+'" data-f="'+r.id+'" style="--c:'+r.c+';--t:'+r.t+'">'+svg(r.icon,r,'')+esc(r.name)+(counts[r.id]?'<span class="n">'+counts[r.id]+'</span>':'')+'</button>').join('')+'</div>';
+  filt='all';let h='';
   const show=rooms.filter(r=>filt==='all'||r.id===filt);
   if(!show.length)h+='<div class="empty">'+svg('etoile',{c:'#8a8f98',t:'#eceae4'},'')+'Rien à faire pour l’instant.</div>';
   h+='<div class="rooms">';
@@ -725,7 +724,7 @@ function renderRPEdit(){
 }
 /* ---------- Synchro Firebase ---------- */
 const FBCFG={apiKey:"AIzaSyAFdZrDzJdC80hPcv8he_g9yz9P4EzQSys",authDomain:"ma-famille-8909e.firebaseapp.com",projectId:"ma-famille-8909e",storageBucket:"ma-famille-8909e.firebasestorage.app",messagingSenderId:"1042318782108",appId:"1:1042318782108:web:1e4eb5d9a58f3571f4c759"};
-const FBV='https://www.gstatic.com/firebasejs/10.12.2/',NOSYNC=['wx','pics'];let FAM=(()=>{try{return localStorage.getItem('mf-code')||''}catch(e){return''}})();
+const FBV='https://www.gstatic.com/firebasejs/12.0.0/',NOSYNC=['wx','pics'];let FAM=(()=>{try{return localStorage.getItem('mf-code')||''}catch(e){return''}})();
 (()=>{const m=location.hash.match(/famille=([A-Za-z0-9]{12,})/);if(m){FAM=m[1];try{localStorage.setItem('mf-code',FAM);localStorage.setItem('mf-sync','1')}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
 const SY={st:'off',user:null,err:'',last:{},lastPic:new Set(),fb:null,unsub:[],ready:false,pushT:null,pend:false};
 const syncOn=()=>{try{return localStorage.getItem('mf-sync')==='1'}catch(e){return false}};
@@ -775,12 +774,11 @@ function renderAdmin(){
   h+=S.members.map(m=>'<div class="mem" data-m="'+m.id+'">'+av(m,56)+'<input class="inp" data-k="name" value="'+esc(m.name)+'" aria-label="Nom"><input type="color" data-k="color" value="'+esc(m.color)+'" aria-label="Couleur"><label class="pbtn ghost" style="display:inline-flex;align-items:center">Photo<input type="file" accept="image/*" data-k="photo" hidden></label>'+(m.photoSrc?'<button class="pbtn ghost" data-k="recrop">Recadrer</button>':'')+(m.photo?'<button class="pbtn ghost" data-k="nophoto">Retirer la photo</button>':'')+'<div class="avpick">'+Object.keys(AVS).map(k=>'<button class="avp'+(!m.photo&&m.avatar===k?' on':'')+'" data-k="av:'+k+'" aria-label="Dessin '+k+'">'+avSvg({avatar:k,color:m.color})+'</button>').join('')+'</div>'+(S.members.length>1?'<button class="pbtn ghost" data-k="del" aria-label="Retirer '+esc(m.name)+'">Retirer</button>':'')+'</div>').join('');
   h+='<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="addMem">Ajouter une personne</button></div></section>';
   h+='<section class="sec"><h2>La météo</h2><p>Ta ville, pour afficher la météo à côté de la date.'+(S.wxLoc?' Actuellement : <b>'+esc(S.wxLoc.name)+'</b>.':'')+'</p><div class="addrow"><input class="inp" id="wxCity" placeholder="Ex. : Joliette" value="'+esc(S.wxLoc?S.wxLoc.q:'')+'"><button class="sbtn pri" id="wxFind">Trouver</button>'+(S.wxLoc?'<button class="sbtn" id="wxOff" style="background:var(--soft)">Retirer</button>':'')+'</div><p id="wxMsg" class="note" style="margin-top:6px"></p></section>';
-  {const hh=S.homeHide||[];h+='<section class="sec"><h2>L\u2019accueil</h2><p>Photo de famille, à côté des icônes.</p><div class="addrow">'+(S.famPhoto?'<img src="'+S.famPhoto+'" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:8px;mix-blend-mode:normal">':'')+'<label class="pbtn ghost phadd">'+(S.famPhoto?'Changer la photo':'Ajouter une photo')+'<input type="file" accept="image/*" id="famIn" hidden></label>'+(S.famSrc?'<button class="pbtn ghost" id="famCrop">Recadrer</button>':'')+(S.famPhoto?'<button class="pbtn ghost" id="famOff">Retirer</button>':'')+'</div><p style="margin-top:16px">Coche les icônes à afficher sur l\u2019accueil.</p><table class="tt2"><tbody>'+HOMET.concat([['clo','Vêtements selon la météo']]).map(t=>'<tr><td class="c1"><input type="checkbox" class="ckb" data-hh="'+t[0]+'"'+(hh.includes(t[0])?'':' checked')+' aria-label="'+t[1]+'"></td><td>'+t[1]+'</td></tr>').join('')+'</tbody></table></section>'}
+  {const hh=S.homeHide||[];h+='<section class="sec"><h2>L\u2019accueil</h2><p>Photo de famille, à côté des icônes.</p><div class="addrow">'+(S.famPhoto?'<img src="'+S.famPhoto+'" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:8px;mix-blend-mode:normal">':'')+'<label class="pbtn ghost phadd">'+(S.famPhoto?'Changer la photo':'Ajouter une photo')+'<input type="file" accept="image/*" id="famIn" hidden></label>'+(S.famSrc?'<button class="pbtn ghost" id="famCrop">Recadrer</button>':'')+(S.famPhoto?'<button class="pbtn ghost" id="famOff">Retirer</button>':'')+'</div><p style="margin-top:16px">Coche les icônes à afficher sur l\u2019accueil.</p><table class="tt2"><tbody>'+HOMET.concat([['clo','Vêtements selon la météo'],['anim','Animation de la météo (neige, pluie, soleil)']]).map(t=>'<tr><td class="c1"><input type="checkbox" class="ckb" data-hh="'+t[0]+'"'+(hh.includes(t[0])?'':' checked')+' aria-label="'+t[1]+'"></td><td>'+t[1]+'</td></tr>').join('')+'</tbody></table></section>'}
   {const P=S.pics||{},ks=Object.keys(P);if(ks.length)h+='<section class="sec"><h2>Nos photos</h2><p>Les photos ajoutées aux tâches, routines, calendrier, repas et épicerie.</p><div class="emorow">'+ks.map(k=>'<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><img src="'+P[k]+'" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;mix-blend-mode:normal"><button class="pbtn ghost" data-pdel="'+k+'" style="min-height:36px;padding:0 12px">Retirer</button></span>').join('')+'</div></section>'}
   {const L=emoUsed();h+='<section class="sec"><h2>Les emojis utilisés</h2><p>Pour savoir quels dessins faire. Exporte la liste et garde-la dans une note.</p>'+(L.length?'<ul class="emol">'+L.map(([x,n])=>'<li><b>'+esc(x)+'</b><span>'+esc(n.join(', ')||'(sans nom)')+'</span></li>').join('')+'</ul>':'<p class="note">Aucun emoji pour l\u2019instant.</p>')+'<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="emoCopy">Copier la liste</button>'+(navigator.share?'<button class="pbtn ghost" id="emoShare">Partager</button>':'')+'</div><p id="emoMsg"></p></section>'}
   h+='<section class="sec"><p style="margin:0">Chaque onglet a aussi sa propre roue de réglages, en haut à droite : tâches, routines, calendrier, repas et épicerie.</p>';
-  {const U=S.urg||{};h+='</section><section class="sec"><h2>En cas d’urgence</h2><p>Ce qui s’affiche quand on touche le combiné sur l’accueil.</p><label class="fld" for="uOu">Où est le téléphone pour le 911</label><input class="inp" id="uOu" data-urg="ou" maxlength="80" value="'+esc(U.ou||'')+'" placeholder="Le vieux cellulaire sur le comptoir, toujours branché"><label class="fld" for="uAdr">Notre adresse</label><input class="inp" id="uAdr" data-urg="adr" maxlength="120" value="'+esc(U.adr||'')+'"><label class="fld" for="uNote">Autre chose à savoir (facultatif)</label><textarea class="inp" id="uNote" data-urg="note" rows="2" maxlength="300" placeholder="Voisine : Diane, maison bleue à droite">'+esc(U.note||'')+'</textarea>'}
-  h+='</section><section class="sec"><h2>Copie de sécurité</h2><p class="pfoot" style="margin:0 0 6px">Version de l’app : 2026-12-11 e</p><p> Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="bkCopy">Copier ma copie</button><button class="pbtn ghost" id="bkLoad">Remettre la copie collée</button><button class="pbtn red" id="reset">Tout recommencer</button></div><p id="bkMsg" style="margin-top:10px"></p></section>';
+  h+='</section><section class="sec"><h2>Copie de sécurité</h2><p class="pfoot" style="margin:0 0 6px">Version de l’app : 2026-12-11 g</p><p> Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="bkCopy">Copier ma copie</button><button class="pbtn ghost" id="bkLoad">Remettre la copie collée</button><button class="pbtn red" id="reset">Tout recommencer</button></div><p id="bkMsg" style="margin-top:10px"></p></section>';
   h+='<div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div>';
   main.innerHTML=h;
 }
@@ -908,21 +906,37 @@ const WIDE=['repas','epicerie'];
 function homeOrder(vis){const n=vis.length,wide=innerWidth>innerHeight&&innerWidth>760,per=n>6?(wide?5:3):n===4?4:Math.min(3,n)||1,sp=60/per,out=[];for(let r=0;r*per<n;r++){const row=vis.slice(r*per,r*per+per),s0=1+(60-sp*row.length)/2;row.forEach((t,i)=>out.push([t,(s0+i*sp)+' / span '+sp]))}return out}
 const clockTxt=()=>{const d=new Date();return d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')};
 setInterval(()=>{const c=document.getElementById('hClock');if(c)c.textContent=clockTxt()},15000);
+let aiModel=null;
+async function askAI(q){if(!aiModel){const{f}=await fbLoad(),ai=await import(FBV+'firebase-ai.js'),app=SY.fb.auth.app;
+    aiModel=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-2.5-flash',systemInstruction:'Tu réponds aux questions de Jules, un garçon de 5 ans qui vit au Québec et qui ne sait pas encore lire : ses parents ou une voix lisent ta réponse. Réponds en français du Québec, avec des mots simples, en 2 à 4 phrases courtes, de façon chaleureuse et exacte. Si la question touche un sujet qui ne convient pas à un enfant, qui fait peur, ou qui concerne sa santé ou sa sécurité, réponds gentiment que c’est une bonne question à poser à Maman ou Papa. Ne demande jamais d’informations personnelles.'})}
+  const r=await aiModel.generateContent(q);return r.response.text()}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-CA';const v=speechSynthesis.getVoices().find(x=>/fr[-_]CA/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function searchModal(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  open('<h3>Chercher sur Google</h3><div class="addrow"><input class="inp" id="gq" placeholder="Qu’est-ce qu’on cherche?" autocomplete="off" style="flex:1">'+(SR?'<button class="pbtn ghost" id="gMic" aria-label="Parler">🎤</button>':'')+'</div><p class="pfoot">'+(SR?'Touche le micro et parle.':'Pour parler, touche le micro du clavier.')+' Recherche avec SafeSearch.</p><div class="row"><button class="pbtn ghost" data-close>Fermer</button><button class="pbtn" id="gGo">Chercher</button></div>');
-  const q=modal.querySelector('#gq');q.focus();
-  const go=()=>{const v=q.value.trim();if(!v)return;close();location.href='https://www.google.com/search?safe=active&hl=fr&q='+encodeURIComponent(v)};
+  open('<h3>Pose ta question</h3><div class="addrow"><input class="inp" id="gq" placeholder="Pourquoi le ciel est bleu?" autocomplete="off" style="flex:1">'+(SR?'<button class="pbtn ghost" id="gMic" aria-label="Parler">🎤</button>':'')+'<button class="pbtn" id="gGo">Demander</button></div><p class="pfoot" id="gHint">'+(SR?'Touche le micro et parle.':'Pour parler, touche le micro du clavier.')+'</p><div id="gAns" class="gans" hidden></div><div class="row"><button class="pbtn ghost" id="gGoogle">Chercher sur Google</button><button class="pbtn ghost" data-close>Fermer</button></div>');
+  const q=modal.querySelector('#gq'),ans=modal.querySelector('#gAns');q.focus();
+  const go=async()=>{const v=q.value.trim();if(!v)return;ans.hidden=false;ans.innerHTML='<p class="gwait">Je réfléchis…</p>';
+    try{const t=await askAI(v);ans.innerHTML='<p class="gq">'+esc(v)+'</p><p>'+esc(t).replace(/\n+/g,'<br>')+'</p><button class="pbtn ghost" id="gSay">🔊 Réécouter</button>';ans.dataset.t=t;speak(t)}
+    catch(er){console.warn(er);ans.innerHTML='<p class="gwait">La réponse n’est pas disponible pour l’instant ('+esc(er&&er.code||er&&er.message||'erreur')+'). Essaie « Chercher sur Google ».</p>'}};
   q.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   modal.onclick=e=>{if(e.target.closest('#gGo')){go();return}
+    if(e.target.closest('#gSay')){speak(ans.dataset.t||'');return}
+    if(e.target.closest('#gGoogle')){const v=q.value.trim();close();location.href='https://www.google.com/search?safe=active&hl=fr'+(v?'&q='+encodeURIComponent(v):'');return}
     if(e.target.closest('#gMic')){try{const r=new SR();r.lang='fr-CA';r.interimResults=false;const b=modal.querySelector('#gMic');b.classList.add('on');r.onresult=ev=>{q.value=ev.results[0][0].transcript;go()};r.onend=()=>b.classList.remove('on');r.onerror=()=>{b.classList.remove('on');toast('Le micro ne marche pas ici. Utilise celui du clavier.')};r.start()}catch(er){toast('Le micro ne marche pas ici. Utilise celui du clavier.')}return}
-    if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
-function callModal(){const U=S.urg||{};
-  open('<h3>Appeler</h3><a class="callmk" href="intent://#Intent;package=com.facebook.talk;end"><span class="mkf">'+S.members.filter(m=>m.id!=='jules').slice(0,2).map(m=>av(m,72)).join('')+'</span><b>Appeler Maman ou Papa</b><small>avec Messenger Kids</small></a><div class="urg"><h4>En cas d’urgence</h4>'+(U.ou||U.adr?'':'<p class="pfoot">À remplir dans les réglages de l’accueil.</p>')+(U.ou?'<p><b>Le téléphone :</b> '+esc(U.ou)+'</p>':'')+'<p><b>Faire le 911</b> avec ce téléphone, même verrouillé : bouton « Urgence ».</p>'+(U.adr?'<p><b>Notre adresse :</b> '+esc(U.adr)+'</p>':'')+(U.note?'<p>'+esc(U.note).replace(/\n/g,'<br>')+'</p>':'')+'</div><div class="row"><button class="pbtn ghost" data-close>Fermer</button></div>');
-  modal.onclick=e=>{if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
+    if(e.target.closest('[data-close]')||e.target.id==='mbg'){try{speechSynthesis.cancel()}catch(er){}close()}}}
+function callModal(){location.href='intent://#Intent;package=com.facebook.talk;end'}
+function wxScene(){const w=S.wx;if(!S.wxLoc||!w||(S.homeHide||[]).includes('anim'))return'';const c=w.code,hr=new Date().getHours(),night=hr<7||hr>=19;
+  const snow=(c>=71&&c<=77)||c===85||c===86,rain=(c>=51&&c<=67)||(c>=80&&c<=82)||c>=95,clouds=c>=2&&c<=48,sun=c<=1&&!night;
+  const rnd=(a,b)=>a+Math.random()*(b-a);let h='<div class="wxs'+(snow?' snow':rain?' rain':sun?' sun':clouds?' cloud':night?' night':'')+'" aria-hidden="true">';
+  if(snow)for(let i=0;i<22;i++)h+='<i style="left:'+rnd(0,100).toFixed(1)+'%;--s:'+rnd(4,9).toFixed(1)+'px;--d:'+rnd(12,22).toFixed(1)+'s;--dl:-'+rnd(0,22).toFixed(1)+'s;--x:'+rnd(-30,30).toFixed(0)+'px"></i>';
+  if(rain)for(let i=0;i<26;i++)h+='<i style="left:'+rnd(0,100).toFixed(1)+'%;--d:'+rnd(1.6,2.6).toFixed(2)+'s;--dl:-'+rnd(0,3).toFixed(2)+'s"></i>';
+  if(sun)h+='<b class="sunr"></b>';
+  if(clouds)h+='<b class="cl c1"></b><b class="cl c2"></b>';
+  if(night&&!snow&&!rain)h+='<b class="moon"></b>';
+  return h+'</div>'}
 function renderHome(){
   const hid=S.homeHide||[],vis=HOMET.filter(t=>!hid.includes(t[0]));
   const dd=new Date(),ds=cap(dd.toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-  main.innerHTML='<div class="home2"><img class="pine" src="img/h_pine.webp" alt="" aria-hidden="true"><div class="htitle"><h1>Notre famille</h1><p class="hdate"><span>'+esc(ds)+'</span><span class="hclock" id="hClock">'+clockTxt()+'</span>'+wxHtml()+'</p>'+clothesHtml()+todayStrip()+'</div><div class="hfam">'+(S.famPhoto?'<figure class="fam"><img src="'+S.famPhoto+'" alt="Notre famille" draggable="false"></figure>':'')+'<div class="hgrid n'+vis.length+(vis.length>6?' many':'')+'">'+homeOrder(vis).map(([t,st])=>'<button class="htile'+(WIDE.includes(t[0])?' hw':'')+'" style="grid-column:'+st+'" data-go="'+t[0]+'"><img src="img/'+t[2]+'.webp" alt="" draggable="false"><span class="hlab">'+t[1]+'</span></button>').join('')+'</div></div></div>';
+  main.innerHTML='<div class="home2">'+wxScene()+'<img class="pine" src="img/h_pine.webp" alt="" aria-hidden="true"><div class="htitle"><h1>Notre famille</h1><p class="hdate"><span>'+esc(ds)+'</span><span class="hclock" id="hClock">'+clockTxt()+'</span>'+wxHtml()+'</p>'+clothesHtml()+todayStrip()+'</div><div class="hfam">'+(S.famPhoto?'<figure class="fam"><img src="'+S.famPhoto+'" alt="Notre famille" draggable="false"></figure>':'')+'<div class="hgrid n'+vis.length+(vis.length>6?' many':'')+'">'+homeOrder(vis).map(([t,st])=>'<button class="htile'+(WIDE.includes(t[0])?' hw':'')+'" style="grid-column:'+st+'" data-go="'+t[0]+'"><img src="img/'+t[2]+'.webp" alt="" draggable="false"><span class="hlab">'+t[1]+'</span></button>').join('')+'</div></div></div>';
 }
 
 let calM=0,calMode='mois',calDay=null;
@@ -1575,6 +1589,38 @@ html{overscroll-behavior:none}
 .mkf{display:flex;gap:10px}.mkf svg,.mkf img{width:72px!important;height:72px!important}
 .callmk b{font-family:var(--serif);font-weight:400;font-size:24px}.callmk small{color:var(--muted);font-size:14px}
 .urg{border:1px solid #E8CFC9;background:#FDF6F4;border-radius:18px;padding:12px 16px}.urg h4{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:20px;color:#9A2E25}.urg p{margin:4px 0;font-size:16px}
+
+/* accueil plus haut */
+@media(min-width:700px){.home2 .htitle{margin-top:-26px!important;margin-bottom:clamp(8px,2vh,20px)!important}.home2 .htitle h1{font-size:clamp(38px,6.6vh,60px)}.tstrip{margin-top:8px}.hclo{margin-top:6px}}
+/* ambiance météo, lente et douce */
+.wxs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.wxs.snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(150,170,190,.6);opacity:.9;animation:fall var(--d) linear var(--dl) infinite}
+@keyframes fall{to{transform:translate(var(--x),105vh)}}
+.wxs.rain i{position:absolute;top:-30px;width:1.5px;height:26px;background:linear-gradient(transparent,rgba(110,140,175,.55));animation:rainf var(--d) linear var(--dl) infinite}
+@keyframes rainf{to{transform:translateY(108vh)}}
+.wxs .sunr{position:absolute;top:-160px;right:-120px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,120,.55) 0,rgba(255,226,160,.25) 35%,rgba(255,240,200,0) 70%);animation:glow 9s ease-in-out infinite alternate}
+@keyframes glow{from{transform:scale(.94);opacity:.8}to{transform:scale(1.06);opacity:1}}
+.wxs .cl{position:absolute;height:70px;border-radius:50px;background:rgba(255,255,255,.9);filter:blur(10px);box-shadow:0 0 40px rgba(200,210,220,.5)}
+.wxs .c1{top:40px;width:260px;left:-280px;animation:drift 90s linear infinite}.wxs .c2{top:110px;width:200px;left:-220px;animation:drift 120s linear -50s infinite;opacity:.8}
+@keyframes drift{to{transform:translateX(calc(100vw + 560px))}}
+.wxs.cloud{background:linear-gradient(180deg,rgba(214,222,230,.35),transparent 40%)}
+.wxs .moon{position:absolute;top:28px;right:180px;width:46px;height:46px;border-radius:50%;box-shadow:-10px 6px 0 2px #E9E3C9;opacity:.8}
+.wxs.night{background:linear-gradient(180deg,rgba(60,75,110,.10),transparent 45%)}
+.wxs .snowcap{position:absolute;left:0;top:0;width:260px;height:180px;background:radial-gradient(ellipse 60px 10px at 70px 40px,#fff 60%,transparent 62%),radial-gradient(ellipse 50px 8px at 150px 30px,#fff 60%,transparent 62%),radial-gradient(ellipse 40px 7px at 60px 110px,#fff 60%,transparent 62%),radial-gradient(ellipse 36px 6px at 200px 18px,#fff 60%,transparent 62%);opacity:.85;z-index:2}
+.home2 .htitle,.home2 .hfam{position:relative;z-index:1}.home2 .pine{z-index:1}
+@media(prefers-reduced-motion:reduce){.wxs i,.wxs .cl,.wxs .sunr{animation:none!important}.wxs.snow i,.wxs.rain i{display:none}}
+/* tâches : nom de pièce en haut, rangées égales */
+.rooms{align-items:stretch!important}
+.rooms .room.wc{flex-direction:column!important;align-items:stretch!important;gap:4px!important}
+.rooms .room.wc h2{flex:none!important;font-size:18px!important;margin:-6px 0 2px!important;text-align:left}
+.rooms .room.wc .grid .card{flex:0 0 104px!important;min-height:104px!important}
+.rooms .card .ic{width:60px!important;height:60px!important}
+
+.gans{background:#F6F8FA;border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px;font-size:19px;line-height:1.45}
+.gans .gq{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:16px;margin:0 0 6px}.gwait{color:var(--muted);font-size:16px;margin:0}
+/* tuiles d'accueil plus grandes */
+.hgrid.many{max-width:min(1150px,calc((100vh - 385px)*2.3),100%)!important}
+.hgrid.many .hlab{font-size:clamp(13px,1.8vh,16px)!important;padding:2px 10px!important}
 </style>
 <script>if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
