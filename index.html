@@ -788,7 +788,7 @@ function renderAdmin(){
   {const P=S.pics||{},ks=Object.keys(P);if(ks.length)h+='<details class="pdet"><summary>Nos photos <small>'+ks.length+'</small></summary><div class="emorow" style="margin-top:10px">'+ks.map(k=>'<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><img src="'+P[k]+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;mix-blend-mode:normal"><button class="padd" data-pdel="'+k+'">Retirer</button></span>').join('')+'</div></details>'}
   {const L=emoUsed();h+='<details class="pdet"><summary>Les emojis utilisés <small>'+L.length+'</small></summary><p class="pfoot">Pour savoir quels dessins faire.</p>'+(L.length?'<ul class="emol">'+L.map(([x,n])=>'<li><b>'+esc(x)+'</b><span>'+esc(n.join(', ')||'(sans nom)')+'</span></li>').join('')+'</ul>':'')+'<div class="row" style="justify-content:flex-start"><button class="sbtn" id="emoCopy">Copier la liste</button>'+(navigator.share?'<button class="sbtn" id="emoShare">Partager</button>':'')+'</div><p id="emoMsg" class="pfoot"></p></details>'}
   h+='<details class="pdet"><summary>Copie de sécurité</summary><p class="pfoot">Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sbtn" id="bkCopy">Copier ma copie</button><button class="sbtn" id="bkLoad">Remettre la copie collée</button><button class="sbtn" id="reset" style="color:#9A2E25">Tout recommencer</button></div><p id="bkMsg" class="pfoot"></p></details>';
-  h+='<p class="pfoot" style="margin-top:18px">Chaque onglet a aussi sa propre roue de réglages. Version de l’app : 2026-12-11 n</p><div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div></div>';
+  h+='<p class="pfoot" style="margin-top:18px">Chaque onglet a aussi sa propre roue de réglages. Version de l’app : 2026-12-11 p</p><div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div></div>';
   main.innerHTML=h;
 }
 
@@ -917,7 +917,7 @@ const clockTxt=()=>{const d=new Date();return d.getHours()+' h '+String(d.getMin
 setInterval(()=>{const c=document.getElementById('hClock');if(c)c.textContent=clockTxt()},15000);
 let aiModel=null;
 async function askAI(q){if(!aiModel){const{f}=await fbLoad(),ai=await import(FBV+'firebase-ai.js'),app=SY.fb.auth.app;
-    aiModel=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-2.5-flash',systemInstruction:'Tu réponds aux questions de Jules, un garçon de 5 ans qui vit au Québec et qui ne sait pas encore lire : ses parents ou une voix lisent ta réponse. Réponds en français du Québec, avec des mots simples, en 2 à 4 phrases courtes, de façon chaleureuse et exacte. Si la question touche un sujet qui ne convient pas à un enfant, qui fait peur, ou qui concerne sa santé ou sa sécurité, réponds gentiment que c’est une bonne question à poser à Maman ou Papa. Ne demande jamais d’informations personnelles.'})}
+    aiModel=ai.getGenerativeModel(ai.getAI(app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-3.8-flash',systemInstruction:'Tu réponds aux questions de Jules, un garçon de 5 ans qui vit au Québec et qui ne sait pas encore lire : ses parents ou une voix lisent ta réponse. Réponds en français du Québec, avec des mots simples, en 2 à 4 phrases courtes, de façon chaleureuse et exacte. Si la question touche un sujet qui ne convient pas à un enfant, qui fait peur, ou qui concerne sa santé ou sa sécurité, réponds gentiment que c’est une bonne question à poser à Maman ou Papa. Ne demande jamais d’informations personnelles.'})}
   const r=await aiModel.generateContent(q);return r.response.text()}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-CA';const v=speechSynthesis.getVoices().find(x=>/fr[-_]CA/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 function searchModal(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -925,7 +925,7 @@ function searchModal(){const SR=window.SpeechRecognition||window.webkitSpeechRec
   const q=modal.querySelector('#gq'),ans=modal.querySelector('#gAns');q.focus();
   const go=async()=>{const v=q.value.trim();if(!v)return;ans.hidden=false;ans.innerHTML='<p class="gwait">Je réfléchis…</p>';
     try{const t=await askAI(v);ans.innerHTML='<p class="gq">'+esc(v)+'</p><p>'+esc(t).replace(/\n+/g,'<br>')+'</p><button class="pbtn ghost" id="gSay">🔊 Réécouter</button>';ans.dataset.t=t;speak(t)}
-    catch(er){console.warn(er);ans.innerHTML='<p class="gwait">La réponse n’est pas disponible pour l’instant ('+esc(er&&er.code||er&&er.message||'erreur')+'). Essaie « Chercher sur Google ».</p>'}};
+    catch(er){console.warn(er);ans.innerHTML='<p class="gwait">La réponse n’est pas disponible pour l’instant ('+esc(String(er&&er.message||er&&er.code||'erreur').slice(0,220))+'). Essaie « Chercher sur Google ».</p>'}};
   q.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
   modal.onclick=e=>{if(e.target.closest('#gGo')){go();return}
     if(e.target.closest('#gSay')){speak(ans.dataset.t||'');return}
@@ -1118,7 +1118,7 @@ const aiOn=k=>!(S.aiOff||[]).includes(k);
 const vrBtn=(k,id,cls)=>aiOn(k)?'<button class="'+(cls||'pbtn ghost')+' vrb" id="'+id+'">✨ En vrac</button>':'';
 const VRK={we:['Ajouter au weekend en vrac','Bibliothèque, rentrer les chaises, hockey avec papa…'],epi:['Épicerie en vrac','2 litres de lait, pain protéiné, bananes…'],buy:['Autres achats en vrac','Ampoules, protège-pattes de chaises…'],list:['Ajouter à la liste en vrac','Maillot, serviette, crème solaire…'],todo:['Rappels en vrac','Rendez-vous chez le dentiste mardi, acheter des bottes pour Jules…']};
 let aiListM=null;
-async function aiJSON(prompt,img){if(!aiListM){await fbLoad();if(!SY.fb||!SY.fb.auth)throw{code:'synchro'};const ai=await import(FBV+'firebase-ai.js');aiListM=ai.getGenerativeModel(ai.getAI(SY.fb.auth.app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-2.5-flash',generationConfig:{responseMimeType:'application/json',temperature:0.2}})}
+async function aiJSON(prompt,img){if(!aiListM){await fbLoad();if(!SY.fb||!SY.fb.auth)throw{code:'synchro'};const ai=await import(FBV+'firebase-ai.js');aiListM=ai.getGenerativeModel(ai.getAI(SY.fb.auth.app,{backend:new ai.GoogleAIBackend()}),{model:'gemini-3.8-flash',generationConfig:{responseMimeType:'application/json',temperature:0.2}})}
   const r=await aiListM.generateContent(img?[prompt,{inlineData:{data:img,mimeType:'image/jpeg'}}]:prompt);let t=r.response.text().trim().replace(/^```(json)?/,'').replace(/```$/,'');const j=JSON.parse(t);return Array.isArray(j)?j:(j.items||[])}
 const isKeyLike=v=>/^[a-z0-9_]+$/.test(v||'');
 function vrCat(kind){if(kind==='we')return WEPICS().map(k=>k+': '+((WEACT.find(a=>a[0]===k)||EVPICS.find(a=>a[0]===k)||[k,k.replace(/^[cw]_/,'').replace(/_/g,' ')])[1])).join('\n');
@@ -1149,7 +1149,7 @@ function vracModal(kind,onAdd){let ph=null,items=[];const [ti,pl]=VRK[kind];
       msg.textContent='Je lis ta liste…';e.target.disabled=true;let note='';
       try{items=(await aiJSON(vrPrompt(kind,tx),ph)).map(x=>vrFix(kind,x)).filter(Boolean)}
       catch(er){console.warn(er);if(ph&&!tx){msg.textContent='L’IA n’est pas disponible pour lire la photo ('+esc(er&&er.code||er&&er.message||'erreur')+'). Écris la liste à la place.';e.target.disabled=false;return}
-        items=vrSplit(kind,tx).map(x=>vrFix(kind,x)).filter(Boolean);note='L’IA n’était pas disponible : j’ai séparé la liste moi-même.'}
+        items=vrSplit(kind,tx).map(x=>vrFix(kind,x)).filter(Boolean);note='L’IA n’était pas disponible ('+esc(String(er&&er.message||er&&er.code||er||'erreur').slice(0,220))+') : j’ai séparé la liste moi-même.'}
       if(!items.length){msg.textContent='Je n’ai rien trouvé dans cette liste.';e.target.disabled=false;return}second(note);return}
     if(e.target.closest('[data-back]')){first0();return}
     if(e.target.closest('#vrAdd')){const keep=[];items.forEach((x,i)=>{if(!modal.querySelector('[data-vi="'+i+'"]').checked)return;const t=modal.querySelector('[data-vt="'+i+'"]').value.trim();if(!t)return;x.text=t;const g=a=>{const el=modal.querySelector('['+a+'="'+i+'"]');return el?el.value.trim():''};if(kind==='epi'){x.q=g('data-vq');x.n=g('data-vn')}if(kind==='buy'){x.store=g('data-vs')||undefined}if(kind==='todo'){x.due=g('data-vd')||null}keep.push(x)});
