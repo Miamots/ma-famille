@@ -725,21 +725,20 @@ function renderRPEdit(){
 }
 /* ---------- Synchro Firebase ---------- */
 const FBCFG={apiKey:"AIzaSyAFdZrDzJdC80hPcv8he_g9yz9P4EzQSys",authDomain:"ma-famille-8909e.firebaseapp.com",projectId:"ma-famille-8909e",storageBucket:"ma-famille-8909e.firebasestorage.app",messagingSenderId:"1042318782108",appId:"1:1042318782108:web:1e4eb5d9a58f3571f4c759"};
-const FBV='https://www.gstatic.com/firebasejs/10.12.2/',FAM='famille',NOSYNC=['wx','pics'];
+const FBV='https://www.gstatic.com/firebasejs/10.12.2/',NOSYNC=['wx','pics'];let FAM=(()=>{try{return localStorage.getItem('mf-code')||''}catch(e){return''}})();
+(()=>{const m=location.hash.match(/famille=([A-Za-z0-9]{12,})/);if(m){FAM=m[1];try{localStorage.setItem('mf-code',FAM);localStorage.setItem('mf-sync','1')}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
 const SY={st:'off',user:null,err:'',last:{},lastPic:new Set(),fb:null,unsub:[],ready:false,pushT:null,pend:false};
 const syncOn=()=>{try{return localStorage.getItem('mf-sync')==='1'}catch(e){return false}};
-function syncStatus(){const m={off:'Pas connecté',loading:'Connexion…',on:'Synchronisé',denied:'Accès refusé',err:'Problème de connexion',offline:'Hors ligne (ça se synchronisera au retour d’Internet)'};return m[SY.st]||''}
+function syncStatus(){const m={off:'Pas branché',loading:'Connexion…',on:'Synchronisé',denied:'Accès refusé',err:'Problème de connexion',offline:'Hors ligne (ça se synchronisera au retour d’Internet)'};return m[SY.st]||''}
 async function fbLoad(){if(SY.fb)return SY.fb;const[a,u,f]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
   const app=a.initializeApp(FBCFG),auth=u.getAuth(app),db=f.getFirestore(app);SY.fb={u,f,auth,db};return SY.fb}
-async function syncStart(interactive){SY.st='loading';SY.err='';rerenderAdmin();
+async function syncStart(interactive){if(!FAM){SY.st='off';rerenderAdmin();return}SY.st='loading';SY.err='';rerenderAdmin();
   try{const{u,auth}=await fbLoad();
     await new Promise(r=>{const off=u.onAuthStateChanged(auth,x=>{off();r()})});
-    if(!auth.currentUser){if(!interactive){SY.st='off';rerenderAdmin();return}
-      const pr=new u.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
-      try{await u.signInWithPopup(auth,pr)}catch(e){if(e&&e.code==='auth/popup-blocked'){await u.signInWithRedirect(auth,pr);return}throw e}}
+    if(!auth.currentUser)await u.signInAnonymously(auth);
     SY.user=auth.currentUser;try{localStorage.setItem('mf-sync','1')}catch(e){}
     await syncAttach()}
-  catch(e){console.warn(e);SY.st=e&&e.code==='permission-denied'?'denied':'err';SY.err=e&&e.message||String(e);rerenderAdmin()}}
+  catch(e){console.warn(e);SY.st=e&&e.code==='permission-denied'?'denied':'err';SY.err=(e&&e.code?e.code+' : ':'')+(e&&e.message||String(e));rerenderAdmin()}}
 async function syncAttach(){const{f,db}=SY.fb,col=f.collection(db,'familles',FAM,'etat'),pcol=f.collection(db,'familles',FAM,'photos');
   const first=await f.getDocs(col);
   if(first.empty){await syncPushAll(true)}
@@ -751,7 +750,7 @@ async function syncAttach(){const{f,db}=SY.fb,col=f.collection(db,'familles',FAM
     f.onSnapshot(pcol,snap=>{let ch=false;S.pics=S.pics||{};snap.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;if(c.type==='removed'){delete S.pics[c.doc.id];SY.lastPic.delete(c.doc.id);ch=true;return}const d=c.doc.data().d;if(S.pics[c.doc.id]!==d){S.pics[c.doc.id]=d;ch=true}SY.lastPic.add(c.doc.id)});if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}softRender()}},()=>{})];
   SY.ready=true;SY.st='on';rerenderAdmin()}
 function applyRemote(k,data){if(!data||typeof data.v!=='string'||NOSYNC.includes(k))return false;if(SY.last[k]===data.v)return false;SY.last[k]=data.v;let v;try{v=JSON.parse(data.v)}catch(e){return false}if(JSON.stringify(S[k])===data.v)return false;S[k]=v;return true}
-async function syncPushAll(force){const{f,db}=SY.fb;const by=(SY.user&&SY.user.email)||'';const jobs=[];
+async function syncPushAll(force){const{f,db}=SY.fb;const by=(()=>{try{return localStorage.getItem('mf-dev')||''}catch(e){return''}})();const jobs=[];
   for(const k of Object.keys(S)){if(NOSYNC.includes(k)||S[k]===undefined)continue;const j=JSON.stringify(S[k]);if(!force&&SY.last[k]===j)continue;SY.last[k]=j;jobs.push(f.setDoc(f.doc(db,'familles',FAM,'etat',k),{v:j,t:f.serverTimestamp(),by}))}
   const P=S.pics||{};for(const id of Object.keys(P)){if(SY.lastPic.has(id))continue;SY.lastPic.add(id);jobs.push(f.setDoc(f.doc(db,'familles',FAM,'photos',id),{d:P[id]}))}
   for(const id of [...SY.lastPic]){if(!P[id]){SY.lastPic.delete(id);jobs.push(f.deleteDoc(f.doc(db,'familles',FAM,'photos',id)))}}
@@ -760,14 +759,15 @@ function syncPush(){if(!SY.ready)return;clearTimeout(SY.pushT);SY.pushT=setTimeo
 function softRender(){const a=document.activeElement;if(modal.innerHTML||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&main.contains(a))){SY.pend=true;return}render()}
 setInterval(()=>{if(SY.pend&&!modal.innerHTML&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){SY.pend=false;render()}},1500);
 function rerenderAdmin(){if(view==='admin'&&!modal.innerHTML)render()}
-async function syncStop(){try{SY.unsub.forEach(x=>x());SY.unsub=[];SY.ready=false;if(SY.fb)await SY.fb.u.signOut(SY.fb.auth)}catch(e){}SY.user=null;SY.st='off';try{localStorage.removeItem('mf-sync')}catch(e){}rerenderAdmin()}
+async function syncStop(){try{SY.unsub.forEach(x=>x());SY.unsub=[];SY.ready=false}catch(e){}SY.user=null;SY.st='off';FAM='';SY.last={};SY.lastPic=new Set();try{localStorage.removeItem('mf-sync');localStorage.removeItem('mf-code')}catch(e){}rerenderAdmin()}
 function syncHtml(){const inClaude=!/github\.io$|^localhost$/.test(location.hostname);
   let h='<section class="sec"><h2>Synchronisation</h2>';
   if(inClaude)return h+'<p>La synchro entre la tablette et les téléphones marche dans l’app installée (miamots.github.io/ma-famille).</p></section>';
-  h+='<p>Pour voir les mêmes listes sur la tablette et sur vos téléphones. Chacun se connecte une fois avec son compte Google.</p><p><b>'+esc(syncStatus())+'</b>'+(SY.user?' · '+esc(SY.user.email):'')+'</p>';
-  if(SY.st==='denied')h+='<p class="einfo">Accès refusé'+(SY.user?' pour '+esc(SY.user.email):'')+'. Ajoute cette adresse dans Firebase, Firestore, onglet Règles.</p>';
+  if(!FAM)return h+'<p>Pour voir les mêmes listes sur la tablette et vos téléphones, ouvre le lien de famille sur cet appareil, ou colle le code de famille ici.</p><div class="addrow"><input class="inp" id="syCode" placeholder="Code de famille" autocomplete="off" style="flex:1"><button class="pbtn" id="syIn">Brancher</button></div></section>';
+  h+='<p><b>'+esc(syncStatus())+'</b></p>';
+  if(SY.st==='denied')h+='<p class="einfo">Code de famille refusé. Vérifie le code, ou les règles dans Firebase.</p>';
   if(SY.st==='err')h+='<p class="einfo">'+esc(SY.err)+'</p>';
-  h+='<div class="row" style="justify-content:flex-start">'+(SY.user?'<button class="pbtn ghost" id="syOut">Se déconnecter</button>':'<button class="pbtn" id="syIn">Se connecter avec Google</button>')+'</div></section>';return h}
+  h+='<div class="row" style="justify-content:flex-start">'+(SY.st==='err'||SY.st==='denied'||SY.st==='off'?'<button class="pbtn" id="syRetry">Réessayer</button>':'')+'<button class="pbtn ghost" id="syOut">Débrancher cet appareil</button></div></section>';return h}
 
 function renderAdmin(){
   const td=today();
@@ -1354,7 +1354,8 @@ main.addEventListener('click',e=>{
   const ed=e.target.closest('[data-edit]');if(ed){editTask(S.tasks.find(x=>x.id===ed.dataset.edit));return}
   if(e.target.id==='addTask'){editTask(null);return}
   if(e.target.id==='closeAdmin'){view='home';render();return}
-  if(e.target.id==='syIn'){syncStart(true);return}
+  if(e.target.id==='syIn'){const v=(document.getElementById('syCode').value||'').trim().replace(/^.*famille=/,'');if(v.length<12){toast('Code trop court');return}FAM=v;try{localStorage.setItem('mf-code',v)}catch(er){}syncStart(true);return}
+  if(e.target.id==='syRetry'){syncStart(true);return}
   if(e.target.id==='syOut'){syncStop();return}
   if(e.target.id==='famOff'){S.famPhoto=null;S.famSrc=null;save();render();return}
   if(e.target.id==='famCrop'&&S.famSrc){famCrop(S.famSrc);return}
