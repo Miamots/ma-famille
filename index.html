@@ -48,7 +48,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
   <div class="date" id="date">Aujourd'hui<small>&nbsp;</small></div>
   <nav class="nav" aria-label="Vues">
     <span class="nav" id="taskNav"><span class="people" id="people"></span></span><button class="btn cog" id="tabGear" aria-label="Réglages de cet onglet (garder le doigt une seconde)" title="Garder le doigt une seconde"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 5h10l2 7 5 2 6-4 7 7-4 6 2 5 7 2v10l-7 2-2 5 4 6-7 7-6-4-5 2-2 7H27l-2-7-5-2-6 4-7-7 4-6-2-5-7-2V27l7-2 2-5-4-6 7-7 6 4 5-2z" fill="#2F2A24"/><circle cx="32" cy="32" r="9" fill="#FBF5EA"/></svg></button><button class="btn" id="tabDone">Terminé</button>
-    <button class="btn gear" id="gear" aria-label="Réglages des parents (garder le doigt une seconde)" title="Garder le doigt une seconde"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 5h10l2 7 5 2 6-4 7 7-4 6 2 5 7 2v10l-7 2-2 5 4 6-7 7-6-4-5 2-2 7H27l-2-7-5-2-6 4-7-7 4-6-2-5-7-2V27l7-2 2-5-4-6 7-7 6 4 5-2z" fill="#2F2A24"/><circle cx="32" cy="32" r="9" fill="#FBF5EA"/></svg><span id="gearTx">Réglages</span></button>
+    <button class="hact homeonly" id="hSearch" aria-label="Chercher sur Google"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="hact homeonly" id="hCall" aria-label="Appeler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h3.2l1.6 4.2-2.1 1.4a11 11 0 0 0 7.2 7.2l1.4-2.1 4.2 1.6V19a2 2 0 0 1-2 2A16 16 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg></button><button class="btn gear" id="gear" aria-label="Réglages des parents (garder le doigt une seconde)" title="Garder le doigt une seconde"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 5h10l2 7 5 2 6-4 7 7-4 6 2 5 7 2v10l-7 2-2 5 4 6-7 7-6-4-5 2-2 7H27l-2-7-5-2-6 4-7-7 4-6-2-5-7-2V27l7-2 2-5-4-6 7-7 6 4 5-2z" fill="#2F2A24"/><circle cx="32" cy="32" r="9" fill="#FBF5EA"/></svg><span id="gearTx">Réglages</span></button>
   </nav>
 </header>
 
@@ -779,12 +779,13 @@ function renderAdmin(){
   {const P=S.pics||{},ks=Object.keys(P);if(ks.length)h+='<section class="sec"><h2>Nos photos</h2><p>Les photos ajoutées aux tâches, routines, calendrier, repas et épicerie.</p><div class="emorow">'+ks.map(k=>'<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><img src="'+P[k]+'" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;mix-blend-mode:normal"><button class="pbtn ghost" data-pdel="'+k+'" style="min-height:36px;padding:0 12px">Retirer</button></span>').join('')+'</div></section>'}
   {const L=emoUsed();h+='<section class="sec"><h2>Les emojis utilisés</h2><p>Pour savoir quels dessins faire. Exporte la liste et garde-la dans une note.</p>'+(L.length?'<ul class="emol">'+L.map(([x,n])=>'<li><b>'+esc(x)+'</b><span>'+esc(n.join(', ')||'(sans nom)')+'</span></li>').join('')+'</ul>':'<p class="note">Aucun emoji pour l\u2019instant.</p>')+'<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="emoCopy">Copier la liste</button>'+(navigator.share?'<button class="pbtn ghost" id="emoShare">Partager</button>':'')+'</div><p id="emoMsg"></p></section>'}
   h+='<section class="sec"><p style="margin:0">Chaque onglet a aussi sa propre roue de réglages, en haut à droite : tâches, routines, calendrier, repas et épicerie.</p>';
-  h+='</section><section class="sec"><h2>Copie de sécurité</h2><p> Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="bkCopy">Copier ma copie</button><button class="pbtn ghost" id="bkLoad">Remettre la copie collée</button><button class="pbtn red" id="reset">Tout recommencer</button></div><p id="bkMsg" style="margin-top:10px"></p></section>';
+  {const U=S.urg||{};h+='</section><section class="sec"><h2>En cas d’urgence</h2><p>Ce qui s’affiche quand on touche le combiné sur l’accueil.</p><label class="fld" for="uOu">Où est le téléphone pour le 911</label><input class="inp" id="uOu" data-urg="ou" maxlength="80" value="'+esc(U.ou||'')+'" placeholder="Le vieux cellulaire sur le comptoir, toujours branché"><label class="fld" for="uAdr">Notre adresse</label><input class="inp" id="uAdr" data-urg="adr" maxlength="120" value="'+esc(U.adr||'')+'"><label class="fld" for="uNote">Autre chose à savoir (facultatif)</label><textarea class="inp" id="uNote" data-urg="note" rows="2" maxlength="300" placeholder="Voisine : Diane, maison bleue à droite">'+esc(U.note||'')+'</textarea>'}
+  h+='</section><section class="sec"><h2>Copie de sécurité</h2><p class="pfoot" style="margin:0 0 6px">Version de l’app : 2026-12-11 e</p><p> Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="bkCopy">Copier ma copie</button><button class="pbtn ghost" id="bkLoad">Remettre la copie collée</button><button class="pbtn red" id="reset">Tout recommencer</button></div><p id="bkMsg" style="margin-top:10px"></p></section>';
   h+='<div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div>';
   main.innerHTML=h;
 }
 
-function render(){norm();document.body.classList.toggle('onhome',view==='home');header();const V={redit:renderREdit,cedit:renderCEdit,rpedit:renderRPEdit,tedit:renderTEdit,routine:renderRout,listes:renderRout,checkin:renderCheckin,babillard:renderBab,parents:renderPar,home:renderHome,today:renderToday,did:renderDid,admin:renderAdmin,repas:renderRepas,epicerie:renderEpi,cal:renderCal,mammy:renderMammy,medit:renderMEdit};(V[view]||renderHome)()}
+function render(){norm();document.body.classList.toggle('onhome',view==='home');if(view==='home'){window.scrollTo(0,0);main.scrollTop=0}header();const V={redit:renderREdit,cedit:renderCEdit,rpedit:renderRPEdit,tedit:renderTEdit,routine:renderRout,listes:renderRout,checkin:renderCheckin,babillard:renderBab,parents:renderPar,home:renderHome,today:renderToday,did:renderDid,admin:renderAdmin,repas:renderRepas,epicerie:renderEpi,cal:renderCal,mammy:renderMammy,medit:renderMEdit};(V[view]||renderHome)()}
 
 function close(){modal.innerHTML=''}
 function open(html){modal.innerHTML='<div class="mbg" id="mbg"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';const f=modal.querySelector('button,input');if(f)f.focus()}
@@ -905,10 +906,23 @@ function getWx(){if(wxBusy||!S.wxLoc)return;wxBusy=true;const L=S.wxLoc;fetch('h
 const HOMET=[['today','Tâches','h_taches'],['routine','Routines','h_routines'],['listes','Listes','h_listes'],['cal','Calendrier','h_cal'],['repas','Repas','h_repas'],['epicerie','Épicerie','h_epicerie'],['babillard','Babillard','h_babillard'],['mammy','Mammy','h_mammy'],['parents','Parents','h_parents']];
 const WIDE=['repas','epicerie'];
 function homeOrder(vis){const n=vis.length,wide=innerWidth>innerHeight&&innerWidth>760,per=n>6?(wide?5:3):n===4?4:Math.min(3,n)||1,sp=60/per,out=[];for(let r=0;r*per<n;r++){const row=vis.slice(r*per,r*per+per),s0=1+(60-sp*row.length)/2;row.forEach((t,i)=>out.push([t,(s0+i*sp)+' / span '+sp]))}return out}
+const clockTxt=()=>{const d=new Date();return d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')};
+setInterval(()=>{const c=document.getElementById('hClock');if(c)c.textContent=clockTxt()},15000);
+function searchModal(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  open('<h3>Chercher sur Google</h3><div class="addrow"><input class="inp" id="gq" placeholder="Qu’est-ce qu’on cherche?" autocomplete="off" style="flex:1">'+(SR?'<button class="pbtn ghost" id="gMic" aria-label="Parler">🎤</button>':'')+'</div><p class="pfoot">'+(SR?'Touche le micro et parle.':'Pour parler, touche le micro du clavier.')+' Recherche avec SafeSearch.</p><div class="row"><button class="pbtn ghost" data-close>Fermer</button><button class="pbtn" id="gGo">Chercher</button></div>');
+  const q=modal.querySelector('#gq');q.focus();
+  const go=()=>{const v=q.value.trim();if(!v)return;close();location.href='https://www.google.com/search?safe=active&hl=fr&q='+encodeURIComponent(v)};
+  q.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  modal.onclick=e=>{if(e.target.closest('#gGo')){go();return}
+    if(e.target.closest('#gMic')){try{const r=new SR();r.lang='fr-CA';r.interimResults=false;const b=modal.querySelector('#gMic');b.classList.add('on');r.onresult=ev=>{q.value=ev.results[0][0].transcript;go()};r.onend=()=>b.classList.remove('on');r.onerror=()=>{b.classList.remove('on');toast('Le micro ne marche pas ici. Utilise celui du clavier.')};r.start()}catch(er){toast('Le micro ne marche pas ici. Utilise celui du clavier.')}return}
+    if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
+function callModal(){const U=S.urg||{};
+  open('<h3>Appeler</h3><a class="callmk" href="intent://#Intent;package=com.facebook.talk;end"><span class="mkf">'+S.members.filter(m=>m.id!=='jules').slice(0,2).map(m=>av(m,72)).join('')+'</span><b>Appeler Maman ou Papa</b><small>avec Messenger Kids</small></a><div class="urg"><h4>En cas d’urgence</h4>'+(U.ou||U.adr?'':'<p class="pfoot">À remplir dans les réglages de l’accueil.</p>')+(U.ou?'<p><b>Le téléphone :</b> '+esc(U.ou)+'</p>':'')+'<p><b>Faire le 911</b> avec ce téléphone, même verrouillé : bouton « Urgence ».</p>'+(U.adr?'<p><b>Notre adresse :</b> '+esc(U.adr)+'</p>':'')+(U.note?'<p>'+esc(U.note).replace(/\n/g,'<br>')+'</p>':'')+'</div><div class="row"><button class="pbtn ghost" data-close>Fermer</button></div>');
+  modal.onclick=e=>{if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
 function renderHome(){
   const hid=S.homeHide||[],vis=HOMET.filter(t=>!hid.includes(t[0]));
   const dd=new Date(),ds=cap(dd.toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-  main.innerHTML='<div class="home2"><img class="pine" src="img/h_pine.webp" alt="" aria-hidden="true"><div class="htitle"><h1>Notre famille</h1><p class="hdate"><span>'+esc(ds)+'</span>'+wxHtml()+'</p>'+clothesHtml()+todayStrip()+'</div><div class="hfam">'+(S.famPhoto?'<figure class="fam"><img src="'+S.famPhoto+'" alt="Notre famille" draggable="false"></figure>':'')+'<div class="hgrid n'+vis.length+(vis.length>6?' many':'')+'">'+homeOrder(vis).map(([t,st])=>'<button class="htile'+(WIDE.includes(t[0])?' hw':'')+'" style="grid-column:'+st+'" data-go="'+t[0]+'"><img src="img/'+t[2]+'.webp" alt="" draggable="false"><span class="hlab">'+t[1]+'</span></button>').join('')+'</div></div></div>';
+  main.innerHTML='<div class="home2"><img class="pine" src="img/h_pine.webp" alt="" aria-hidden="true"><div class="htitle"><h1>Notre famille</h1><p class="hdate"><span>'+esc(ds)+'</span><span class="hclock" id="hClock">'+clockTxt()+'</span>'+wxHtml()+'</p>'+clothesHtml()+todayStrip()+'</div><div class="hfam">'+(S.famPhoto?'<figure class="fam"><img src="'+S.famPhoto+'" alt="Notre famille" draggable="false"></figure>':'')+'<div class="hgrid n'+vis.length+(vis.length>6?' many':'')+'">'+homeOrder(vis).map(([t,st])=>'<button class="htile'+(WIDE.includes(t[0])?' hw':'')+'" style="grid-column:'+st+'" data-go="'+t[0]+'"><img src="img/'+t[2]+'.webp" alt="" draggable="false"><span class="hlab">'+t[1]+'</span></button>').join('')+'</div></div></div>';
 }
 
 let calM=0,calMode='mois',calDay=null;
@@ -1354,6 +1368,7 @@ main.addEventListener('click',e=>{
   const ed=e.target.closest('[data-edit]');if(ed){editTask(S.tasks.find(x=>x.id===ed.dataset.edit));return}
   if(e.target.id==='addTask'){editTask(null);return}
   if(e.target.id==='closeAdmin'){view='home';render();return}
+
   if(e.target.id==='syIn'){const v=(document.getElementById('syCode').value||'').trim().replace(/^.*famille=/,'');if(v.length<12){toast('Code trop court');return}FAM=v;try{localStorage.setItem('mf-code',v)}catch(er){}syncStart(true);return}
   if(e.target.id==='syRetry'){syncStart(true);return}
   if(e.target.id==='syOut'){syncStop();return}
@@ -1375,7 +1390,7 @@ main.addEventListener('click',e=>{
   if(e.target.id==='bkLoad'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!Array.isArray(o.tasks)||!Array.isArray(o.members))throw 0;S=o;save();msg.textContent='Copie remise.';render()}catch(er){msg.textContent='Ce texte n’est pas une copie valide.'}return}
   if(e.target.id==='reset'){open('<h3>Tout recommencer?</h3><p>Les tâches de départ reviennent et l’historique est effacé.</p><div class="row"><button class="pbtn ghost" data-close>Annuler</button><button class="pbtn red" data-ok>Recommencer</button></div>');modal.onclick=ev=>{if(ev.target.closest('[data-ok]')){S=fresh();save();close();render()}else if(ev.target.closest('[data-close]')||ev.target.id==='mbg')close()};return}
 });
-main.addEventListener('input',e=>{const ds=e.target.dataset||{};if(ds.sz){const Z=S.sizes||(S.sizes={}),o=Z[ds.sz]||(Z[ds.sz]={});o[ds.szk]=e.target.value.trim();Z._upd=today();save();return}for(const[a,f]of[['bt','text'],['bq','q'],['bn','n']]){if(ds[a]){const x=(S.buy||[]).find(y=>y.id===ds[a]);if(x){const v=e.target.value.trim();if(v||f==='text')x[f]=v;else delete x[f];save()}return}}
+main.addEventListener('input',e=>{const ds=e.target.dataset||{};if(ds.urg){(S.urg||(S.urg={}))[ds.urg]=e.target.value.trim();save();return}if(ds.sz){const Z=S.sizes||(S.sizes={}),o=Z[ds.sz]||(Z[ds.sz]={});o[ds.szk]=e.target.value.trim();Z._upd=today();save();return}for(const[a,f]of[['bt','text'],['bq','q'],['bn','n']]){if(ds[a]){const x=(S.buy||[]).find(y=>y.id===ds[a]);if(x){const v=e.target.value.trim();if(v||f==='text')x[f]=v;else delete x[f];save()}return}}
   if(e.target.id==='mNote'){S.mammy.note=e.target.value;save()}const qn=e.target.dataset&&e.target.dataset.qn;if(qn){const g=S.grocery.find(x=>x.k===qn);if(g){g.n=e.target.value.trim();if(!g.n)delete g.n;save();const it=main.querySelector('.eit[data-g="'+qn+'"]');if(it){let s=it.querySelector('.en');if(g.n){if(!s){s=document.createElement('small');s.className='en';it.appendChild(s)}s.textContent=g.n}else if(s)s.remove()}}return}const q=e.target.dataset&&e.target.dataset.q;if(q){const g=S.grocery.find(x=>x.k===q);if(g){g.q=e.target.value.trim();if(!g.q)delete g.q;save();const it=main.querySelector('.eit[data-g="'+q+'"]');if(it){let s=it.querySelector('.eq');if(g.q){if(!s){s=document.createElement('small');s.className='eq';it.appendChild(s)}s.textContent=g.q}else if(s)s.remove()}}}});
 main.addEventListener('change',e=>{
   const gb=e.target.closest&&e.target.closest('[data-gfb]');if(gb){const g=S.gifts.find(x=>x.id===gb.dataset.gfb);if(g){g.bought=gb.checked;save();render()}return}
@@ -1392,6 +1407,7 @@ main.addEventListener('change',e=>{
   const mr=e.target.closest('[data-m]');if(!mr)return;const m=mem(mr.dataset.m),k=e.target.dataset.k;
   if(k==='name'){m.name=e.target.value.trim()||m.name;save();header()}
   if(k==='color'){m.color=e.target.value;save();render()}
+  if(k==='tel'){m.tel=e.target.value.trim();save()}
   if(k==='photo'&&e.target.files[0])photo(e.target.files[0],m);
 });
 function holdBtn(el,act,hintEl){let t=null;const st=()=>{if(el.classList.contains('hold'))toast('Garde ton doigt une seconde');clearTimeout(t);el.classList.remove('hold')};el.addEventListener('pointerdown',()=>{el.classList.add('hold');t=setTimeout(()=>{el.classList.remove('hold');act()},1000)});['pointerup','pointerleave','pointercancel'].forEach(v=>el.addEventListener(v,st));el.addEventListener('keydown',e=>{if(e.key==='Enter')act()});el.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -1403,6 +1419,7 @@ gear.addEventListener('pointerdown',()=>{gear.classList.add('hold');ht=setTimeou
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,stop));
 gear.addEventListener('keydown',e=>{if(e.key==='Enter'){view='admin';render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.getElementById('hSearch').addEventListener('click',searchModal);document.getElementById('hCall').addEventListener('click',callModal);
 let lastDay=today();
 if(syncOn()&&/github\.io$|^localhost$/.test(location.hostname))syncStart(false);
 setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
@@ -1537,6 +1554,27 @@ main .qrow.ctrow{grid-template-columns:1fr auto;min-height:46px}
 .rooms .room.wc .grid .card{flex:0 0 92px;min-height:88px}
 .room.wc{border-width:14px!important}
 @media(max-width:600px){.rooms .room.wc{flex-direction:column;align-items:stretch;gap:4px}.rooms .room.wc h2{flex:none;text-align:left}.rooms .room.wc .grid .card{flex-basis:84px}}
+
+/* accueil stable sur tablette */
+@media(min-width:700px){body.onhome{overflow:hidden;overscroll-behavior:none;height:100dvh}body.onhome main{height:100dvh;overflow:hidden;padding-bottom:0}}
+html{overscroll-behavior:none}
+.homeonly{display:none!important}body.onhome .homeonly{display:flex!important}
+.nav{align-items:center}
+.hact{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 2px rgba(47,53,64,.06)}
+.hact svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.hclock{font-family:Andika,sans-serif;font-style:normal;color:var(--ink);padding-left:14px;border-left:1px solid var(--line)}
+.calls{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:10px 0 16px}
+.callb{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-size:20px;background:var(--sauge2);border-radius:22px;padding:14px 22px}
+.callb svg,.callb img{width:96px!important;height:96px!important}
+.call911{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;border:2px solid #E3B4AE;background:#FCEDEA;color:#9A2E25;border-radius:18px;padding:14px;position:relative;overflow:hidden}
+.call911 b{font-size:30px}.call911 span{font-size:15px}
+.call911::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:#9A2E25}.call911.hold::after{width:100%;transition:width 2s linear}
+#gMic.on{background:#FCEDEA;border-color:#9A2E25}
+
+.callmk{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--sauge2);border-radius:22px;padding:16px;margin:8px 0 14px}
+.mkf{display:flex;gap:10px}.mkf svg,.mkf img{width:72px!important;height:72px!important}
+.callmk b{font-family:var(--serif);font-weight:400;font-size:24px}.callmk small{color:var(--muted);font-size:14px}
+.urg{border:1px solid #E8CFC9;background:#FDF6F4;border-radius:18px;padding:12px 16px}.urg h4{margin:0 0 6px;font-family:var(--serif);font-weight:400;font-size:20px;color:#9A2E25}.urg p{margin:4px 0;font-size:16px}
 </style>
 <script>if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
