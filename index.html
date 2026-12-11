@@ -545,7 +545,7 @@ function defRout(){return[{id:'r1',name:'Matin',img:'c_h_matin',steps:[{img:'toi
 function norm(){if(Array.isArray(S.members))S.members.forEach(m=>{if(m.avatar===undefined)m.avatar=m.id==='jules'?'garcon':m.id==='maman'?'femme':m.id==='papa'?'homme':''});if(!Array.isArray(S.epiCustom))S.epiCustom=[];if(!Array.isArray(S.recipes))S.recipes=[];if(!S.mammy)S.mammy={items:[],note:'',next:null};if(!S.mammy.sel){S.mammy.sel=S.mammy.items.filter(x=>!x.done).map(x=>x.id);S.mammy.items.forEach(x=>delete x.done);S.mammy.hid=[]}if(Array.isArray(S.grocery)&&S.grocery.some(g=>!g.k)){S.grocery.forEach(g=>{if(!g.k&&g.text){let c=S.epiCustom.find(x=>x.n.toLowerCase()===g.text.toLowerCase());if(!c){c={k:'c'+Date.now()+Math.floor(Math.random()*999),n:g.text,emo:''};S.epiCustom.push(c)}g.k=c.k;delete g.text}});S.grocery=S.grocery.filter(g=>g.k)}if(Array.isArray(S.tasks)&&S.tv!==3){const td=today(),have=new Set(S.tasks.map(t=>t.room+'|'+t.name));S.next=S.next||S.tasks.length+1;DEF3.forEach(d=>{if(!have.has(d[0]+'|'+d[2]))S.tasks.push({id:'t'+(S.next++),room:d[0],icon:d[1],name:d[2],rec:recInit(d[3],d[0],td),created:td,off:!!d[4]})});S.tv=3;save()}if(Array.isArray(S.tasks)){if(!S.added)S.added=S.inter?['m_inter']:[];if(!S.added.includes('packs1')&&Array.isArray(S.routines)){PACKS().forEach(p=>{if(!S.routines.some(r=>r.id===p.id))S.routines.push(p)});S.added.push('packs1')}if(!S.added.includes('ren1')){S.tasks.forEach(t=>{if(t.name==='Souliers et bottes sur le tapis'){t.name='Souliers et bottes sur l’étagère';t.icon='souliers_rangement'}if(t.name==='Sortir le compost')t.name='Sortir le compost au chemin'});S.added.push('ren1')}const nw=DEF4.filter(d=>!S.added.includes(d[1]));if(nw.length){const td=today();S.next=S.next||S.tasks.length+1;nw.forEach(d=>{if(!S.tasks.some(t=>t.icon===d[1]))S.tasks.push({id:'t'+(S.next++),room:d[0],icon:d[1],name:d[2],rec:recInit(d[3],d[0],td),created:td});S.added.push(d[1])});save()}}if(Array.isArray(S.tasks)&&S.tasks.some(t=>t.rec&&t.rec.type==='menage')){const td=today();S.tasks.forEach(t=>{if(t.rec&&t.rec.type==='menage')t.rec={type:'every',n:7,start:addD(td,ROFF[t.room]||1)}});S.menageDay=null;save()}if(Array.isArray(S.routines))S.routines.forEach(r=>r.steps.forEach(s=>{if(s.text==='Toilette'&&/^papier/.test(s.img))s.img='toilette_r'}));if(!Array.isArray(S.routines)||S.rv!==2){S.routines=defRout();S.rv=2}if(!S.rdone||S.rdone.date!==today())S.rdone={date:today(),r:{}};if(!Array.isArray(S.todos))S.todos=[];if(!Array.isArray(S.grocery))S.grocery=[];if(!S.meals||typeof S.meals!=='object')S.meals={};if(!Array.isArray(S.events))S.events=[];if(!Array.isArray(S.members)||!S.members.length)S.members=fresh().members}
 norm();
 let memOK=true;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOK=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOK=false}if(typeof syncPush==='function')syncPush()}
 
 const IMG=new Set(['compost2','souliers_rangement','ninja','cuisiniere','m_inter','m_toilette','m_cpap','lit','panier','plie','jouets','plancher','poubelle','vaisselle','serviette','brosse','lavabo','papier','divan','manette','livres','lv_in','lv_out','table','frigo','balai','recyclage','manteau','mitaine','botte','chandail','bouteille','toutou','flocon','chat','plante','litiere','bain','draps','toilette_r','panier_epicerie','liste','aspirateur','balai2','porte_poussiere','vadrouille','seau','vaporisateur','eponge','fenetre','miroir','bain2','toilette','lavabo2','poignee','plumeau','panier2','laveuse','secheuse','corde_linge','serviettes','lit2','vetements_plies','tiroir','lave_vaisselle2','electro','vaisselle_bulles','mettre_table','fruits','boite_lunch','couper_legumes','cuisiner','biscuits','microondes','frigo2','garde_manger','sac_epicerie','recyclage2','poubelle2','compost2','arroser_gazon','plante2','bol_nourriture','bol_eau','litiere2','laisse','brosse_animal','pelle_neige','souffleuse','rateau','sac_feuilles','tondeuse','jardin','truelle','bois','outils','chat2','evier_vaisselle','essuyer_vaisselle','sac_dos_renard','souliers_rangement','assiette_souper','bain3','savon_bain','serviette2','brosse_dents','papier2','livre_histoire','veilleuse','oreiller','brosse_cheveux','brosse_dents2','vetements2','bol_cereales','papier3','serviette3','savon_vert','debarbouillette','sac_dos','souliers','manteau2','savon_mains','creme_solaire','collation2','verre_eau','mouchoirs','bac_jouets']);
 const ALIAS={compost:'recyclage'};
@@ -723,9 +723,55 @@ function renderRPEdit(){
   const F=S.mealFav||[];
   main.innerHTML='<section class="sec"><h2>Nos repas habituels</h2><p>Ils apparaissent en raccourci quand tu choisis un souper.</p>'+(F.length?F.map((f,i)=>'<div class="trow">'+pic(f.img)+'<div class="t">'+esc(f.name)+'</div><button class="pbtn ghost" data-favrm="'+i+'">Retirer</button></div>').join(''):'<p>Aucun pour l’instant.</p>')+'<div class="addrow"><input class="inp emoin1" id="fEmo" maxlength="10" placeholder="🍽️" aria-label="Emoji (facultatif)"><input class="inp" id="fTxt" maxlength="40" placeholder="Ex. : Pâté chinois" aria-label="Nom du repas"><button class="sbtn pri" id="fAdd">Ajouter</button></div></section>';
 }
+/* ---------- Synchro Firebase ---------- */
+const FBCFG={apiKey:"AIzaSyAFdZrDzJdC80hPcv8he_g9yz9P4EzQSys",authDomain:"ma-famille-8909e.firebaseapp.com",projectId:"ma-famille-8909e",storageBucket:"ma-famille-8909e.firebasestorage.app",messagingSenderId:"1042318782108",appId:"1:1042318782108:web:1e4eb5d9a58f3571f4c759"};
+const FBV='https://www.gstatic.com/firebasejs/10.12.2/',FAM='famille',NOSYNC=['wx','pics'];
+const SY={st:'off',user:null,err:'',last:{},lastPic:new Set(),fb:null,unsub:[],ready:false,pushT:null,pend:false};
+const syncOn=()=>{try{return localStorage.getItem('mf-sync')==='1'}catch(e){return false}};
+function syncStatus(){const m={off:'Pas connecté',loading:'Connexion…',on:'Synchronisé',denied:'Accès refusé',err:'Problème de connexion',offline:'Hors ligne (ça se synchronisera au retour d’Internet)'};return m[SY.st]||''}
+async function fbLoad(){if(SY.fb)return SY.fb;const[a,u,f]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-firestore.js')]);
+  const app=a.initializeApp(FBCFG),auth=u.getAuth(app),db=f.getFirestore(app);SY.fb={u,f,auth,db};return SY.fb}
+async function syncStart(interactive){SY.st='loading';SY.err='';rerenderAdmin();
+  try{const{u,auth}=await fbLoad();
+    await new Promise(r=>{const off=u.onAuthStateChanged(auth,x=>{off();r()})});
+    if(!auth.currentUser){if(!interactive){SY.st='off';rerenderAdmin();return}
+      const pr=new u.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+      try{await u.signInWithPopup(auth,pr)}catch(e){if(e&&e.code==='auth/popup-blocked'){await u.signInWithRedirect(auth,pr);return}throw e}}
+    SY.user=auth.currentUser;try{localStorage.setItem('mf-sync','1')}catch(e){}
+    await syncAttach()}
+  catch(e){console.warn(e);SY.st=e&&e.code==='permission-denied'?'denied':'err';SY.err=e&&e.message||String(e);rerenderAdmin()}}
+async function syncAttach(){const{f,db}=SY.fb,col=f.collection(db,'familles',FAM,'etat'),pcol=f.collection(db,'familles',FAM,'photos');
+  const first=await f.getDocs(col);
+  if(first.empty){await syncPushAll(true)}
+  else{const hadLocal=S.tasks&&S.todos;first.forEach(d=>applyRemote(d.id,d.data()));
+    const ps=await f.getDocs(pcol);S.pics=S.pics||{};ps.forEach(d=>{S.pics[d.id]=d.data().d;SY.lastPic.add(d.id)});
+    norm();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();await syncPushAll(false)}
+  SY.unsub.forEach(x=>x());SY.unsub=[
+    f.onSnapshot(col,{includeMetadataChanges:true},snap=>{SY.st=snap.metadata.fromCache?'offline':'on';let ch=false;snap.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;if(c.type==='removed')return;if(applyRemote(c.doc.id,c.doc.data()))ch=true});if(ch){norm();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}softRender()}else rerenderAdmin()},e=>{SY.st=e.code==='permission-denied'?'denied':'err';SY.err=e.message;rerenderAdmin()}),
+    f.onSnapshot(pcol,snap=>{let ch=false;S.pics=S.pics||{};snap.docChanges().forEach(c=>{if(c.doc.metadata.hasPendingWrites)return;if(c.type==='removed'){delete S.pics[c.doc.id];SY.lastPic.delete(c.doc.id);ch=true;return}const d=c.doc.data().d;if(S.pics[c.doc.id]!==d){S.pics[c.doc.id]=d;ch=true}SY.lastPic.add(c.doc.id)});if(ch){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}softRender()}},()=>{})];
+  SY.ready=true;SY.st='on';rerenderAdmin()}
+function applyRemote(k,data){if(!data||typeof data.v!=='string'||NOSYNC.includes(k))return false;if(SY.last[k]===data.v)return false;SY.last[k]=data.v;let v;try{v=JSON.parse(data.v)}catch(e){return false}if(JSON.stringify(S[k])===data.v)return false;S[k]=v;return true}
+async function syncPushAll(force){const{f,db}=SY.fb;const by=(SY.user&&SY.user.email)||'';const jobs=[];
+  for(const k of Object.keys(S)){if(NOSYNC.includes(k)||S[k]===undefined)continue;const j=JSON.stringify(S[k]);if(!force&&SY.last[k]===j)continue;SY.last[k]=j;jobs.push(f.setDoc(f.doc(db,'familles',FAM,'etat',k),{v:j,t:f.serverTimestamp(),by}))}
+  const P=S.pics||{};for(const id of Object.keys(P)){if(SY.lastPic.has(id))continue;SY.lastPic.add(id);jobs.push(f.setDoc(f.doc(db,'familles',FAM,'photos',id),{d:P[id]}))}
+  for(const id of [...SY.lastPic]){if(!P[id]){SY.lastPic.delete(id);jobs.push(f.deleteDoc(f.doc(db,'familles',FAM,'photos',id)))}}
+  try{await Promise.all(jobs)}catch(e){SY.st=e.code==='permission-denied'?'denied':'err';SY.err=e.message;rerenderAdmin()}}
+function syncPush(){if(!SY.ready)return;clearTimeout(SY.pushT);SY.pushT=setTimeout(()=>syncPushAll(false),700)}
+function softRender(){const a=document.activeElement;if(modal.innerHTML||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&main.contains(a))){SY.pend=true;return}render()}
+setInterval(()=>{if(SY.pend&&!modal.innerHTML&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){SY.pend=false;render()}},1500);
+function rerenderAdmin(){if(view==='admin'&&!modal.innerHTML)render()}
+async function syncStop(){try{SY.unsub.forEach(x=>x());SY.unsub=[];SY.ready=false;if(SY.fb)await SY.fb.u.signOut(SY.fb.auth)}catch(e){}SY.user=null;SY.st='off';try{localStorage.removeItem('mf-sync')}catch(e){}rerenderAdmin()}
+function syncHtml(){const inClaude=!/github\.io$|^localhost$/.test(location.hostname);
+  let h='<section class="sec"><h2>Synchronisation</h2>';
+  if(inClaude)return h+'<p>La synchro entre la tablette et les téléphones marche dans l’app installée (miamots.github.io/ma-famille).</p></section>';
+  h+='<p>Pour voir les mêmes listes sur la tablette et sur vos téléphones. Chacun se connecte une fois avec son compte Google.</p><p><b>'+esc(syncStatus())+'</b>'+(SY.user?' · '+esc(SY.user.email):'')+'</p>';
+  if(SY.st==='denied')h+='<p class="einfo">Accès refusé'+(SY.user?' pour '+esc(SY.user.email):'')+'. Ajoute cette adresse dans Firebase, Firestore, onglet Règles.</p>';
+  if(SY.st==='err')h+='<p class="einfo">'+esc(SY.err)+'</p>';
+  h+='<div class="row" style="justify-content:flex-start">'+(SY.user?'<button class="pbtn ghost" id="syOut">Se déconnecter</button>':'<button class="pbtn" id="syIn">Se connecter avec Google</button>')+'</div></section>';return h}
+
 function renderAdmin(){
   const td=today();
-  let h='<section class="sec"><h2>La famille</h2><p>Choisis un dessin ou ajoute une photo, que tu peux recadrer.</p>';
+  let h=syncHtml()+'<section class="sec"><h2>La famille</h2><p>Choisis un dessin ou ajoute une photo, que tu peux recadrer.</p>';
   h+=S.members.map(m=>'<div class="mem" data-m="'+m.id+'">'+av(m,56)+'<input class="inp" data-k="name" value="'+esc(m.name)+'" aria-label="Nom"><input type="color" data-k="color" value="'+esc(m.color)+'" aria-label="Couleur"><label class="pbtn ghost" style="display:inline-flex;align-items:center">Photo<input type="file" accept="image/*" data-k="photo" hidden></label>'+(m.photoSrc?'<button class="pbtn ghost" data-k="recrop">Recadrer</button>':'')+(m.photo?'<button class="pbtn ghost" data-k="nophoto">Retirer la photo</button>':'')+'<div class="avpick">'+Object.keys(AVS).map(k=>'<button class="avp'+(!m.photo&&m.avatar===k?' on':'')+'" data-k="av:'+k+'" aria-label="Dessin '+k+'">'+avSvg({avatar:k,color:m.color})+'</button>').join('')+'</div>'+(S.members.length>1?'<button class="pbtn ghost" data-k="del" aria-label="Retirer '+esc(m.name)+'">Retirer</button>':'')+'</div>').join('');
   h+='<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="addMem">Ajouter une personne</button></div></section>';
   h+='<section class="sec"><h2>La météo</h2><p>Ta ville, pour afficher la météo à côté de la date.'+(S.wxLoc?' Actuellement : <b>'+esc(S.wxLoc.name)+'</b>.':'')+'</p><div class="addrow"><input class="inp" id="wxCity" placeholder="Ex. : Joliette" value="'+esc(S.wxLoc?S.wxLoc.q:'')+'"><button class="sbtn pri" id="wxFind">Trouver</button>'+(S.wxLoc?'<button class="sbtn" id="wxOff" style="background:var(--soft)">Retirer</button>':'')+'</div><p id="wxMsg" class="note" style="margin-top:6px"></p></section>';
@@ -733,7 +779,7 @@ function renderAdmin(){
   {const P=S.pics||{},ks=Object.keys(P);if(ks.length)h+='<section class="sec"><h2>Nos photos</h2><p>Les photos ajoutées aux tâches, routines, calendrier, repas et épicerie.</p><div class="emorow">'+ks.map(k=>'<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><img src="'+P[k]+'" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;mix-blend-mode:normal"><button class="pbtn ghost" data-pdel="'+k+'" style="min-height:36px;padding:0 12px">Retirer</button></span>').join('')+'</div></section>'}
   {const L=emoUsed();h+='<section class="sec"><h2>Les emojis utilisés</h2><p>Pour savoir quels dessins faire. Exporte la liste et garde-la dans une note.</p>'+(L.length?'<ul class="emol">'+L.map(([x,n])=>'<li><b>'+esc(x)+'</b><span>'+esc(n.join(', ')||'(sans nom)')+'</span></li>').join('')+'</ul>':'<p class="note">Aucun emoji pour l\u2019instant.</p>')+'<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="emoCopy">Copier la liste</button>'+(navigator.share?'<button class="pbtn ghost" id="emoShare">Partager</button>':'')+'</div><p id="emoMsg"></p></section>'}
   h+='<section class="sec"><p style="margin:0">Chaque onglet a aussi sa propre roue de réglages, en haut à droite : tâches, routines, calendrier, repas et épicerie.</p>';
-  h+='</section><section class="sec"><h2>Copie de sécurité</h2><p>Tout est gardé sur cette tablette seulement. Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="bkCopy">Copier ma copie</button><button class="pbtn ghost" id="bkLoad">Remettre la copie collée</button><button class="pbtn red" id="reset">Tout recommencer</button></div><p id="bkMsg" style="margin-top:10px"></p></section>';
+  h+='</section><section class="sec"><h2>Copie de sécurité</h2><p> Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="bkCopy">Copier ma copie</button><button class="pbtn ghost" id="bkLoad">Remettre la copie collée</button><button class="pbtn red" id="reset">Tout recommencer</button></div><p id="bkMsg" style="margin-top:10px"></p></section>';
   h+='<div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div>';
   main.innerHTML=h;
 }
@@ -1308,6 +1354,8 @@ main.addEventListener('click',e=>{
   const ed=e.target.closest('[data-edit]');if(ed){editTask(S.tasks.find(x=>x.id===ed.dataset.edit));return}
   if(e.target.id==='addTask'){editTask(null);return}
   if(e.target.id==='closeAdmin'){view='home';render();return}
+  if(e.target.id==='syIn'){syncStart(true);return}
+  if(e.target.id==='syOut'){syncStop();return}
   if(e.target.id==='famOff'){S.famPhoto=null;S.famSrc=null;save();render();return}
   if(e.target.id==='famCrop'&&S.famSrc){famCrop(S.famSrc);return}
   const pd=e.target.closest('[data-pdel]');if(pd){delete S.pics[pd.dataset.pdel];save();render();return}
@@ -1355,6 +1403,7 @@ gear.addEventListener('pointerdown',()=>{gear.classList.add('hold');ht=setTimeou
 gear.addEventListener('keydown',e=>{if(e.key==='Enter'){view='admin';render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 let lastDay=today();
+if(syncOn()&&/github\.io$|^localhost$/.test(location.hostname))syncStart(false);
 setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
 render();
 }
