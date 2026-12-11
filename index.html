@@ -775,7 +775,7 @@ function renderAdmin(){
   h+=S.members.map(m=>'<div class="mem" data-m="'+m.id+'">'+av(m,56)+'<input class="inp" data-k="name" value="'+esc(m.name)+'" aria-label="Nom"><input type="color" data-k="color" value="'+esc(m.color)+'" aria-label="Couleur"><label class="pbtn ghost" style="display:inline-flex;align-items:center">Photo<input type="file" accept="image/*" data-k="photo" hidden></label>'+(m.photoSrc?'<button class="pbtn ghost" data-k="recrop">Recadrer</button>':'')+(m.photo?'<button class="pbtn ghost" data-k="nophoto">Retirer la photo</button>':'')+'<div class="avpick">'+Object.keys(AVS).map(k=>'<button class="avp'+(!m.photo&&m.avatar===k?' on':'')+'" data-k="av:'+k+'" aria-label="Dessin '+k+'">'+avSvg({avatar:k,color:m.color})+'</button>').join('')+'</div>'+(S.members.length>1?'<button class="pbtn ghost" data-k="del" aria-label="Retirer '+esc(m.name)+'">Retirer</button>':'')+'</div>').join('');
   h+='<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="addMem">Ajouter une personne</button></div></section>';
   h+='<section class="sec"><h2>La météo</h2><p>Ta ville, pour afficher la météo à côté de la date.'+(S.wxLoc?' Actuellement : <b>'+esc(S.wxLoc.name)+'</b>.':'')+'</p><div class="addrow"><input class="inp" id="wxCity" placeholder="Ex. : Joliette" value="'+esc(S.wxLoc?S.wxLoc.q:'')+'"><button class="sbtn pri" id="wxFind">Trouver</button>'+(S.wxLoc?'<button class="sbtn" id="wxOff" style="background:var(--soft)">Retirer</button>':'')+'</div><p id="wxMsg" class="note" style="margin-top:6px"></p></section>';
-  {const hh=S.homeHide||[];h+='<section class="sec"><h2>L\u2019accueil</h2><p>Photo de famille, à côté des icônes.</p><div class="addrow">'+(S.famPhoto?'<img src="'+S.famPhoto+'" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:8px;mix-blend-mode:normal">':'')+'<label class="pbtn ghost phadd">'+(S.famPhoto?'Changer la photo':'Ajouter une photo')+'<input type="file" accept="image/*" id="famIn" hidden></label>'+(S.famSrc?'<button class="pbtn ghost" id="famCrop">Recadrer</button>':'')+(S.famPhoto?'<button class="pbtn ghost" id="famOff">Retirer</button>':'')+'</div><p style="margin-top:16px">Coche les icônes à afficher sur l\u2019accueil.</p><table class="tt2"><tbody>'+HOMET.map(t=>'<tr><td class="c1"><input type="checkbox" class="ckb" data-hh="'+t[0]+'"'+(hh.includes(t[0])?'':' checked')+' aria-label="'+t[1]+'"></td><td>'+t[1]+'</td></tr>').join('')+'</tbody></table></section>'}
+  {const hh=S.homeHide||[];h+='<section class="sec"><h2>L\u2019accueil</h2><p>Photo de famille, à côté des icônes.</p><div class="addrow">'+(S.famPhoto?'<img src="'+S.famPhoto+'" alt="" style="width:64px;height:80px;object-fit:cover;border-radius:8px;mix-blend-mode:normal">':'')+'<label class="pbtn ghost phadd">'+(S.famPhoto?'Changer la photo':'Ajouter une photo')+'<input type="file" accept="image/*" id="famIn" hidden></label>'+(S.famSrc?'<button class="pbtn ghost" id="famCrop">Recadrer</button>':'')+(S.famPhoto?'<button class="pbtn ghost" id="famOff">Retirer</button>':'')+'</div><p style="margin-top:16px">Coche les icônes à afficher sur l\u2019accueil.</p><table class="tt2"><tbody>'+HOMET.concat([['clo','Vêtements selon la météo']]).map(t=>'<tr><td class="c1"><input type="checkbox" class="ckb" data-hh="'+t[0]+'"'+(hh.includes(t[0])?'':' checked')+' aria-label="'+t[1]+'"></td><td>'+t[1]+'</td></tr>').join('')+'</tbody></table></section>'}
   {const P=S.pics||{},ks=Object.keys(P);if(ks.length)h+='<section class="sec"><h2>Nos photos</h2><p>Les photos ajoutées aux tâches, routines, calendrier, repas et épicerie.</p><div class="emorow">'+ks.map(k=>'<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><img src="'+P[k]+'" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:12px;mix-blend-mode:normal"><button class="pbtn ghost" data-pdel="'+k+'" style="min-height:36px;padding:0 12px">Retirer</button></span>').join('')+'</div></section>'}
   {const L=emoUsed();h+='<section class="sec"><h2>Les emojis utilisés</h2><p>Pour savoir quels dessins faire. Exporte la liste et garde-la dans une note.</p>'+(L.length?'<ul class="emol">'+L.map(([x,n])=>'<li><b>'+esc(x)+'</b><span>'+esc(n.join(', ')||'(sans nom)')+'</span></li>').join('')+'</ul>':'<p class="note">Aucun emoji pour l\u2019instant.</p>')+'<div class="row" style="justify-content:flex-start"><button class="pbtn ghost" id="emoCopy">Copier la liste</button>'+(navigator.share?'<button class="pbtn ghost" id="emoShare">Partager</button>':'')+'</div><p id="emoMsg"></p></section>'}
   h+='<section class="sec"><p style="margin:0">Chaque onglet a aussi sa propre roue de réglages, en haut à droite : tâches, routines, calendrier, repas et épicerie.</p>';
@@ -900,7 +900,7 @@ function clothes(w){const t=(w.min+w.max)/2,c=[w.code,w.dcode].filter(x=>x!=null
   else{L.push(['emo:🩳','Short'],['emo:🧢','Casquette'],['creme_solaire','Crème solaire'])}
   if(rain){L.splice(1,0,['emo:☔','Imperméable']);if(!L.some(x=>x[0]==='botte'))L.splice(2,0,['botte','Bottes de pluie'])}
   return L.slice(0,3)}
-function clothesHtml(){const w=S.wx;if(!S.wxLoc||!w||w.min==null)return'';return'<div class="hclo" aria-label="Comment s’habiller">'+clothes(w).map(([k,n])=>'<span class="clo">'+pic(k)+'<small>'+esc(n)+'</small></span>').join('')+'</div>'}
+function clothesHtml(){const w=S.wx;if((S.homeHide||[]).includes('clo')||!S.wxLoc||!w||w.min==null)return'';return'<div class="hclo" aria-label="Comment s’habiller">'+clothes(w).map(([k,n])=>'<span class="clo">'+pic(k)+'<small>'+esc(n)+'</small></span>').join('')+'</div>'}
 function getWx(){if(wxBusy||!S.wxLoc)return;wxBusy=true;const L=S.wxLoc;fetch('https://api.open-meteo.com/v1/forecast?latitude='+L.lat+'&longitude='+L.lon+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&forecast_days=1').then(r=>r.json()).then(j=>{S.wx={t:Date.now(),temp:j.current.temperature_2m,code:j.current.weather_code,min:j.daily.temperature_2m_min[0],max:j.daily.temperature_2m_max[0],dcode:(j.daily.weather_code||[])[0],pop:(j.daily.precipitation_probability_max||[])[0]};save();if(view==='home')render()}).catch(()=>{}).finally(()=>{wxBusy=false})}
 const HOMET=[['today','Tâches','h_taches'],['routine','Routines','h_routines'],['listes','Listes','h_listes'],['cal','Calendrier','h_cal'],['repas','Repas','h_repas'],['epicerie','Épicerie','h_epicerie'],['babillard','Babillard','h_babillard'],['mammy','Mammy','h_mammy'],['parents','Parents','h_parents']];
 const WIDE=['repas','epicerie'];
@@ -1025,7 +1025,7 @@ function todayStrip(){const td=today(),tm=addD(td,1),dow=parse(td).getDay(),out=
   out.push('<button class="tcard" data-tgo="cal"><b>Aujourd’hui</b>'+(evs.length?'<span class="tims">'+evs.slice(0,4).map(e=>pic(e.img)).join('')+'</span><small>'+esc(evs.map(e=>e.text||evlab(e.img)).filter(Boolean).slice(0,2).join(' · '))+'</small>':'<small>Rien de spécial</small>')+(evt.length?'<em>Demain : '+evt.slice(0,3).map(e=>pic(e.img)).join('')+'</em>':'')+'</button>');
   const pk=(S.routines||[]).find(r=>r.id==='pk_dim');if(pk&&(dow===0||dow===6)&&!(pk.steps.length&&pk.steps.every((s,i)=>(pk.done||[]).includes(i))))out.push('<button class="tcard" data-tgo="pack"><b>'+(dow===0?'Ce soir':'Demain soir')+'</b><span class="tims">'+pic('sac_dos_renard')+'</span><small>Préparer le sac</small></button>');
   if((dow===0||dow===6)&&S.checkin!==ckMonday())out.push('<button class="tcard tck" data-tgo="ck"><b>Check-in</b><span class="tims">'+pic('calendrier2')+'</span><small>La semaine qui vient</small></button>');
-  const ml=S.meals[td];out.push('<button class="tcard" data-tgo="meal"><b>Ce soir</b><span class="tims">'+pic(ml&&ml.img?ml.img:'chaudron',ml&&(ml.name||ml.img)?'':'ghost')+'</span><small>'+(ml&&ml.name?esc(ml.name):'Souper à choisir')+'</small></button>');
+  const ml=S.meals[td];if(ml&&(ml.name||ml.img))out.push('<button class="tcard" data-tgo="meal"><b>Ce soir</b><span class="tims">'+pic(ml&&ml.img?ml.img:'chaudron',ml&&(ml.name||ml.img)?'':'ghost')+'</span><small>'+(ml&&ml.name?esc(ml.name):'Souper à choisir')+'</small></button>');
   const due=S.todos.filter(x=>!x.done&&x.due&&x.due<=td);if(due.length)out.push('<button class="tcard tpar" data-tgo="par"><b>Pour les parents</b><span class="tnum">'+due.length+'</span><small>'+(due.some(x=>x.due<td)?'dont en retard':'aujourd’hui')+'</small></button>');
   (S.notes||[]).filter(n=>n.pin&&(!n.until||n.until>=td)).slice(0,3).forEach(n=>out.push('<button class="tcard tnote" data-tgo="bab" style="--nc:'+NOTEC[n.c||0]+'"><b>'+esc(n.title||'Note')+'</b><small>'+esc((n.text||'').split('\n')[0])+'</small></button>'));
   return'<div class="tstrip">'+out.join('')+'</div>'}
@@ -1517,6 +1517,26 @@ main .qrow.ctrow{grid-template-columns:1fr auto;min-height:46px}
 .szn>svg,.szn>img,.szn>.av{flex:none!important;width:24px!important;height:24px!important}
 
 .mc.we,.wcol.we{background:color-mix(in srgb,var(--b) 22%,#fff)}.mc.we.out{background:color-mix(in srgb,var(--b) 8%,#FAFAF7)}
+
+/* tâches plus compactes */
+.rooms{grid-template-columns:repeat(auto-fill,minmax(min(370px,100%),1fr));gap:12px}
+.rooms .grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.rooms .card{min-height:96px;padding:6px 4px;gap:2px;border-radius:12px}
+.rooms .card .ic{width:52px;height:52px;border-radius:10px}
+.rooms .card .lab{font-size:12.5px;line-height:1.15}
+.rooms .card .who svg,.rooms .card .who img{width:24px!important;height:24px!important}
+.room.wc{border-width:16px;border-image-width:16px}
+.room.wc h2{font-size:21px!important;margin:-4px 0 6px!important}
+
+/* une pièce = une rangée horizontale */
+.rooms{grid-template-columns:1fr!important;gap:8px!important}
+@media(min-width:1000px){.rooms{grid-template-columns:1fr 1fr!important}}
+.rooms .room.wc{display:flex;align-items:center;gap:12px;margin-bottom:0}
+.rooms .room.wc h2{flex:0 0 104px;margin:0!important;font-size:19px!important;line-height:1.15;align-self:center}
+.rooms .room.wc .grid{flex:1;display:flex!important;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:thin}
+.rooms .room.wc .grid .card{flex:0 0 92px;min-height:88px}
+.room.wc{border-width:14px!important}
+@media(max-width:600px){.rooms .room.wc{flex-direction:column;align-items:stretch;gap:4px}.rooms .room.wc h2{flex:none;text-align:left}.rooms .room.wc .grid .card{flex-basis:84px}}
 </style>
 <script>if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
