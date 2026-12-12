@@ -542,7 +542,7 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!Array.isArray(S.tasks))S=fresh();
 function defRout(){return[{id:'r1',name:'Matin',img:'c_h_matin',steps:[{img:'toilette_r',text:'Toilette'},{img:'vetements2',text:'S\u2019habiller'},{img:'bol_cereales',text:'Déjeuner'},{img:'brosse_dents2',text:'Brosser les dents'},{img:'brosse_cheveux',text:'Se peigner'},{img:'manteau2',text:'Manteau'},{img:'souliers',text:'Souliers'},{img:'sac_dos',text:'Sac à dos'}]},{id:'r2',name:'Soir',img:'c_h_soir',steps:[{img:'assiette_souper',text:'Souper'},{img:'bain3',text:'Bain'},{img:'serviette2',text:'Se sécher'},{img:'brosse_dents',text:'Brosser les dents'},{img:'toilette_r',text:'Toilette'},{img:'livre_histoire',text:'Histoire'},{img:'veilleuse',text:'Veilleuse'},{img:'oreiller',text:'Dodo'}]}]}
-function norm(){if(Array.isArray(S.members))S.members.forEach(m=>{if(m.avatar===undefined)m.avatar=m.id==='jules'?'garcon':m.id==='maman'?'femme':m.id==='papa'?'homme':''});if(!Array.isArray(S.epiCustom))S.epiCustom=[];if(!Array.isArray(S.recipes))S.recipes=[];if(!S.mammy)S.mammy={items:[],note:'',next:null};if(!S.mammy.sel){S.mammy.sel=S.mammy.items.filter(x=>!x.done).map(x=>x.id);S.mammy.items.forEach(x=>delete x.done);S.mammy.hid=[]}if(Array.isArray(S.grocery)&&S.grocery.some(g=>!g.k)){S.grocery.forEach(g=>{if(!g.k&&g.text){let c=S.epiCustom.find(x=>x.n.toLowerCase()===g.text.toLowerCase());if(!c){c={k:'c'+Date.now()+Math.floor(Math.random()*999),n:g.text,emo:''};S.epiCustom.push(c)}g.k=c.k;delete g.text}});S.grocery=S.grocery.filter(g=>g.k)}if(Array.isArray(S.tasks)&&S.tv!==3){const td=today(),have=new Set(S.tasks.map(t=>t.room+'|'+t.name));S.next=S.next||S.tasks.length+1;DEF3.forEach(d=>{if(!have.has(d[0]+'|'+d[2]))S.tasks.push({id:'t'+(S.next++),room:d[0],icon:d[1],name:d[2],rec:recInit(d[3],d[0],td),created:td,off:!!d[4]})});S.tv=3;save()}if(Array.isArray(S.tasks)){if(!S.added)S.added=S.inter?['m_inter']:[];if(!S.added.includes('voytab')&&Array.isArray(S.routines)){const v=S.routines.find(r=>r.id==='pk_voy');if(v){v.mode='table';S.added.push('voytab')}}if(Array.isArray(S.routines)&&S.routines.some(r=>r.id==='pk_we'))S.routines=S.routines.filter(r=>r.id!=='pk_we');if(!S.we||!Array.isArray(S.we.items))S.we={items:[],hist:[]};if(!Array.isArray(S.we.hist))S.we.hist=[];if(!S.added.includes('packs1')&&Array.isArray(S.routines)){PACKS().forEach(p=>{if(!S.routines.some(r=>r.id===p.id))S.routines.push(p)});S.added.push('packs1')}if(!S.added.includes('ren1')){S.tasks.forEach(t=>{if(t.name==='Souliers et bottes sur le tapis'){t.name='Souliers et bottes sur l’étagère';t.icon='souliers_rangement'}if(t.name==='Sortir le compost')t.name='Sortir le compost au chemin'});S.added.push('ren1')}const nw=DEF4.filter(d=>!S.added.includes(d[1]));if(nw.length){const td=today();S.next=S.next||S.tasks.length+1;nw.forEach(d=>{if(!S.tasks.some(t=>t.icon===d[1]))S.tasks.push({id:'t'+(S.next++),room:d[0],icon:d[1],name:d[2],rec:recInit(d[3],d[0],td),created:td});S.added.push(d[1])});save()}}if(Array.isArray(S.tasks)&&S.tasks.some(t=>t.rec&&t.rec.type==='menage')){const td=today();S.tasks.forEach(t=>{if(t.rec&&t.rec.type==='menage')t.rec={type:'every',n:7,start:addD(td,ROFF[t.room]||1)}});S.menageDay=null;save()}if(Array.isArray(S.routines))S.routines.forEach(r=>r.steps.forEach(s=>{if(s.text==='Toilette'&&/^papier/.test(s.img))s.img='toilette_r'}));if(!Array.isArray(S.routines)||S.rv!==2){S.routines=defRout();S.rv=2}if(!S.rdone||S.rdone.date!==today())S.rdone={date:today(),r:{}};if(!Array.isArray(S.todos))S.todos=[];if(!Array.isArray(S.grocery))S.grocery=[];if(!S.meals||typeof S.meals!=='object')S.meals={};if(!Array.isArray(S.events))S.events=[];if(!Array.isArray(S.members)||!S.members.length)S.members=fresh().members}
+function norm(){if(Array.isArray(S.members))S.members.forEach(m=>{if(m.avatar===undefined)m.avatar=m.id==='jules'?'garcon':m.id==='maman'?'femme':m.id==='papa'?'homme':''});if(!Array.isArray(S.epiCustom))S.epiCustom=[];if(!Array.isArray(S.recipes))S.recipes=[];if(!S.mammy)S.mammy={items:[],note:'',next:null};if(!S.mammy.sel){S.mammy.sel=S.mammy.items.filter(x=>!x.done).map(x=>x.id);S.mammy.items.forEach(x=>delete x.done);S.mammy.hid=[]}if(Array.isArray(S.grocery)&&S.grocery.some(g=>!g.k)){S.grocery.forEach(g=>{if(!g.k&&g.text){let c=S.epiCustom.find(x=>x.n.toLowerCase()===g.text.toLowerCase());if(!c){c={k:'c'+Date.now()+Math.floor(Math.random()*999),n:g.text,emo:''};S.epiCustom.push(c)}g.k=c.k;delete g.text}});S.grocery=S.grocery.filter(g=>g.k)}if(Array.isArray(S.tasks)&&S.tv!==3){const td=today(),have=new Set(S.tasks.map(t=>t.room+'|'+t.name));S.next=S.next||S.tasks.length+1;DEF3.forEach(d=>{if(!have.has(d[0]+'|'+d[2]))S.tasks.push({id:'t'+(S.next++),room:d[0],icon:d[1],name:d[2],rec:recInit(d[3],d[0],td),created:td,off:!!d[4]})});S.tv=3;save()}if(Array.isArray(S.tasks)){if(!S.added)S.added=S.inter?['m_inter']:[];if(!S.added.includes('multi1')){const MU=['vaisselle sale','vider le lave','essuyer la table','mettre la table','donner à manger','remplir le bol','jouets dans les bacs','vêtements sales','ramasser ce qui','verres et assiettes','vaisselle à la cuisine'];S.tasks.forEach(t=>{const n=(t.name||'').toLowerCase();if(MU.some(m=>n.startsWith(m)))t.multi=true});S.added.push('multi1')}if(!S.added.includes('voytab')&&Array.isArray(S.routines)){const v=S.routines.find(r=>r.id==='pk_voy');if(v){v.mode='table';S.added.push('voytab')}}if(Array.isArray(S.routines)&&S.routines.some(r=>r.id==='pk_we'))S.routines=S.routines.filter(r=>r.id!=='pk_we');if(!S.we||!Array.isArray(S.we.items))S.we={items:[],hist:[]};if(!Array.isArray(S.we.hist))S.we.hist=[];if(!S.added.includes('packs1')&&Array.isArray(S.routines)){PACKS().forEach(p=>{if(!S.routines.some(r=>r.id===p.id))S.routines.push(p)});S.added.push('packs1')}if(!S.added.includes('ren1')){S.tasks.forEach(t=>{if(t.name==='Souliers et bottes sur le tapis'){t.name='Souliers et bottes sur l’étagère';t.icon='souliers_rangement'}if(t.name==='Sortir le compost')t.name='Sortir le compost au chemin'});S.added.push('ren1')}const nw=DEF4.filter(d=>!S.added.includes(d[1]));if(nw.length){const td=today();S.next=S.next||S.tasks.length+1;nw.forEach(d=>{if(!S.tasks.some(t=>t.icon===d[1]))S.tasks.push({id:'t'+(S.next++),room:d[0],icon:d[1],name:d[2],rec:recInit(d[3],d[0],td),created:td});S.added.push(d[1])});save()}}if(Array.isArray(S.tasks)&&S.tasks.some(t=>t.rec&&t.rec.type==='menage')){const td=today();S.tasks.forEach(t=>{if(t.rec&&t.rec.type==='menage')t.rec={type:'every',n:7,start:addD(td,ROFF[t.room]||1)}});S.menageDay=null;save()}if(Array.isArray(S.routines))S.routines.forEach(r=>r.steps.forEach(s=>{if(s.text==='Toilette'&&/^papier/.test(s.img))s.img='toilette_r'}));if(!Array.isArray(S.routines)||S.rv!==2){S.routines=defRout();S.rv=2}if(!S.rdone||S.rdone.date!==today())S.rdone={date:today(),r:{}};if(!Array.isArray(S.todos))S.todos=[];if(!Array.isArray(S.grocery))S.grocery=[];if(!S.meals||typeof S.meals!=='object')S.meals={};if(!Array.isArray(S.events))S.events=[];if(!Array.isArray(S.members)||!S.members.length)S.members=fresh().members}
 norm();
 let memOK=true;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOK=false}if(typeof syncPush==='function')syncPush()}
@@ -626,7 +626,7 @@ function renderToday(){
   show.forEach(r=>{
     const xs=vis.filter(x=>x.t.room===r.id).sort((a,b)=>(a.s.done?1:0)-(b.s.done?1:0));
     const all=xs.length&&xs.every(x=>x.s.done);
-    h+='<section class="room wc" data-room="'+r.id+'" style="--c:'+r.c+';--t:'+r.t+';--f:'+FR(r.f)+'"><h2 title="Garde le doigt ici pour déplacer la pièce">'+esc(r.name)+(all?'<span class="ready"><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 34l14 14 26-30"/></svg>'+esc(r.ready)+'</span>':'')+'</h2><div class="grid">';
+    h+='<section class="room wc" data-room="'+r.id+'" style="--c:'+r.c+';--t:'+r.t+';--f:'+FR(r.f)+'"><h2 title="Garde le doigt ici pour ajouter une tâche ou déplacer la pièce">'+esc(r.name)+(all?'<span class="ready"><svg width="20" height="20" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 34l14 14 26-30"/></svg>'+esc(r.ready)+'</span>':'')+'</h2><div class="grid">';
     h+=xs.map(({t,s})=>'<button class="card'+(s.done?' done':'')+'" data-t="'+t.id+'" aria-label="'+esc(t.name)+(s.done?', fait par '+esc((mem(s.by)||{}).name||''):'')+'">'+(s.late?'<span class="tag">en retard</span>':'')+(s.did?'<span class="who">'+(s.bys||[s.by]).slice(0,3).map(id=>av(mem(id),30)).join('')+'</span>':'')+(s.multi&&s.n?'<span class="cnt">×'+s.n+'</span>':'')+svg(t.icon,r)+'<span class="lab">'+esc(t.name)+'</span></button>').join('');
     h+='</div></section>';
   });
@@ -682,7 +682,13 @@ function askWhoTodo(x){
   modal.onclick=e=>{const p=e.target.closest('[data-pick]');if(p){doneTodo(x,p.dataset.pick);trim();save();close();render();return}if(e.target.closest('[data-close]')||e.target.id==='mbg')close()};
 }
 
-function renderDid(){
+function renderAllDid(){const td=today(),wk=addD(td,-6);
+  const ent=S.log.filter(e=>e.date>=wk).map(e=>{const t=S.tasks.find(x=>x.id===e.task)||{name:e.name||'Tâche',icon:e.icon,room:e.room};return{who:e.who,date:e.date,key:'t'+(t.id||e.name),name:t.name,pic:svg(t.icon,room(t.room),'')}})
+    .concat(S.todos.filter(x=>x.done&&x.done.date>=wk).map(x=>({who:x.done.who,date:x.done.date,key:'p'+x.text,name:x.text,pic:'<span class="aem">✓</span>'})))
+    .concat(((S.we&&S.we.items)||[]).filter(x=>weKind(x)==='task'&&x.done&&x.dt>=wk).flatMap(x=>(x.who||[]).map(w=>({who:w,date:x.dt,key:'w'+x.id,name:x.text,pic:pic(x.img)}))));
+  const rows=L=>{const G={};L.forEach(e=>{(G[e.key]=G[e.key]||Object.assign({n:0},e)).n++});const a=Object.values(G).sort((x,y)=>y.n-x.n);return a.length?a.map(g=>'<div class="arow">'+g.pic+'<span>'+esc(g.name)+'</span>'+(g.n>1?'<b>×'+g.n+'</b>':'')+'</div>').join(''):'<p class="anone">Rien encore</p>'};
+  main.innerHTML='<div class="allgrid">'+S.members.map(m=>{const mine=ent.filter(e=>e.who===m.id),tdy=mine.filter(e=>e.date===td),bef=mine.filter(e=>e.date!==td);return'<section class="acol"><button class="ahd" data-who-go="'+m.id+'">'+av(m,40)+'<span>'+esc(m.name)+'</span><small>'+tdy.length+' aujourd’hui</small></button><h4>Aujourd’hui</h4>'+rows(tdy)+'<h4>Les 6 jours d’avant</h4>'+rows(bef)+'</section>'}).join('')+'</div>'}
+function renderDid(){if(didWho==='all'){renderAllDid();return}
   if(!didWho||(didWho!=='all'&&!mem(didWho)))didWho='all';const ALL=didWho==='all';
   const td=today(),wk=addD(td,-6);
   let h='';
@@ -791,7 +797,7 @@ function renderAdmin(){
   {const P=S.pics||{},ks=Object.keys(P);if(ks.length)h+='<details class="pdet"><summary>Nos photos <small>'+ks.length+'</small></summary><div class="emorow" style="margin-top:10px">'+ks.map(k=>'<span style="display:inline-flex;flex-direction:column;align-items:center;gap:4px"><img src="'+P[k]+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;mix-blend-mode:normal"><button class="padd" data-pdel="'+k+'">Retirer</button></span>').join('')+'</div></details>'}
   {const L=emoUsed();h+='<details class="pdet"><summary>Les emojis utilisés <small>'+L.length+'</small></summary><p class="pfoot">Pour savoir quels dessins faire.</p>'+(L.length?'<ul class="emol">'+L.map(([x,n])=>'<li><b>'+esc(x)+'</b><span>'+esc(n.join(', ')||'(sans nom)')+'</span></li>').join('')+'</ul>':'')+'<div class="row" style="justify-content:flex-start"><button class="sbtn" id="emoCopy">Copier la liste</button>'+(navigator.share?'<button class="sbtn" id="emoShare">Partager</button>':'')+'</div><p id="emoMsg" class="pfoot"></p></details>'}
   h+='<details class="pdet"><summary>Copie de sécurité</summary><p class="pfoot">Copie le texte et colle-le dans une note pour le garder, ou colle une copie ici pour la remettre.</p><textarea class="inp" id="bk" spellcheck="false"></textarea><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="sbtn" id="bkCopy">Copier ma copie</button><button class="sbtn" id="bkLoad">Remettre la copie collée</button><button class="sbtn" id="reset" style="color:#9A2E25">Tout recommencer</button></div><p id="bkMsg" class="pfoot"></p></details>';
-  h+='<p class="pfoot" style="margin-top:18px">Chaque onglet a aussi sa propre roue de réglages. Version de l’app : 2026-12-12 y</p><div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div></div>';
+  h+='<p class="pfoot" style="margin-top:18px">Chaque onglet a aussi sa propre roue de réglages. Version de l’app : 2026-12-12 z2</p><div class="row" style="justify-content:flex-start"><button class="pbtn" id="closeAdmin">Fermer les réglages</button></div></div>';
   main.innerHTML=h;
 }
 
@@ -821,18 +827,22 @@ function askAgain(t,s){
 }
 function trim(){const lim=addD(today(),-60),l2=addD(today(),-30);for(const k in S.meals)if(k<l2)delete S.meals[k];S.events=S.events.filter(x=>x.days||x.yearly||!x.date||(x.end||x.date)>=l2);S.log=S.log.filter(e=>e.date>=lim);S.todos=S.todos.filter(x=>!x.done||x.done.date>=l2)}
 
-function taskMenu(t){open('<div class="tmenu"><div class="tmhd">'+anyPic(t.icon)+'<h3>'+esc(t.name)+'</h3></div><button class="tmb del" data-del>🗑️ Supprimer</button><button class="tmb" data-ed>✏️ Modifier</button><button class="pbtn ghost" data-close>Annuler</button></div>');
+function taskMenu(t){open('<div class="tmenu"><div class="tmhd">'+anyPic(t.icon)+'<h3>'+esc(t.name)+'</h3></div><button class="tmb del" data-del>🗑️ Supprimer</button><button class="tmb" data-ed>✏️ Modifier</button><span class="fld">Déplacer vers</span><div class="mvrooms">'+roomsSorted().map(r=>'<button class="mvr'+(r.id===t.room?' on':'')+'" data-mvr="'+r.id+'" style="--c:'+r.c+'">'+esc(r.name)+'</button>').join('')+'</div><button class="pbtn ghost" data-close>Annuler</button></div>');
   modal.onclick=e=>{if(e.target.closest('[data-del]')){S.tasks=S.tasks.filter(x=>x.id!==t.id);save();close();render();toast('Tâche supprimée');return}
     if(e.target.closest('[data-ed]')){close();editTask(t);return}
+    const mv=e.target.closest('[data-mvr]');if(mv){const x=S.tasks.find(y=>y.id===t.id);if(x){x.room=mv.dataset.mvr;save();close();render();toast('Déplacée : '+room(x.room).name)}return}
     if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
+let newTaskRoom=null;
 function editTask(t){
-  const isNew=!t;t=t?JSON.parse(JSON.stringify(t)):{id:'t'+(S.next||Date.now()),room:filt!=='all'?filt:'chambre',icon:'etoile',name:'',rec:{type:'daily'},created:today()};
+  const isNew=!t;t=t?JSON.parse(JSON.stringify(t)):{id:'t'+(S.next||Date.now()),room:newTaskRoom||(filt!=='all'?filt:'chambre'),icon:'etoile',name:'',rec:{type:'daily'},created:today()};newTaskRoom=null;
+  let pickImg=isNew;
   const draw=()=>{
     const r=room(t.room),rc=t.rec;
     open('<h3>'+(isNew?'Nouvelle tâche':'Modifier la tâche')+'</h3>'+
     '<label class="fld" for="tn">Nom</label><input class="inp" id="tn" value="'+esc(t.name)+'" maxlength="60" style="-webkit-user-select:text;user-select:text">'+
     '<label class="fld" for="tr">Pièce</label><select class="inp" id="tr">'+ROOMS.map(x=>'<option value="'+x.id+'"'+(x.id===t.room?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'+
-    emoRow('data-ic',t.icon)+'<span class="fld">Ou une image</span><div class="icons">'+[...IMG,'etoile'].map(k=>'<button data-ic="'+k+'" class="'+(k===t.icon?'on':'')+'" aria-label="'+k+'">'+svg(k,r,'')+'</button>').join('')+'</div>'+
+    '<span class="fld">Image</span><div class="curimg">'+svg(t.icon,r,'')+'<button class="pbtn ghost" data-pickimg>'+(pickImg?'Cacher les images':'Changer l’image')+'</button></div>'+
+    (pickImg?emoRow('data-ic',t.icon)+'<span class="fld">Ou une image</span><div class="icons">'+[...IMG,'etoile'].map(k=>'<button data-ic="'+k+'" class="'+(k===t.icon?'on':'')+'" aria-label="'+k+'">'+svg(k,r,'')+'</button>').join('')+'</div>':'')+
     '<span class="fld">Elle revient</span><div class="seg">'+
     '<label class="opt"><input type="radio" name="rt" value="daily"'+(rc.type==='daily'?' checked':'')+'>Chaque jour</label>'+
     '<div class="opt"><label style="display:flex;align-items:center;gap:10px"><input type="radio" name="rt" value="weekly"'+(rc.type==='weekly'?' checked':'')+'>Certains jours</label><div class="days">'+DAYS.map((d,i)=>'<button data-day="'+i+'" class="'+((rc.days||[]).includes(i)?'on':'')+'" aria-label="'+DAYN[i]+'">'+d+'</button>').join('')+'</div></div>'+
@@ -847,7 +857,8 @@ function editTask(t){
   modal.onchange=e=>{if(e.target.id==='tr'){grab();draw()}};
   modal.onclick=e=>{
     const ic=e.target.closest('[data-ic]'),dy=e.target.closest('[data-day]');
-    if(ic){grab();t.icon=ic.dataset.ic;draw();return}
+    if(e.target.closest('[data-pickimg]')){grab();pickImg=!pickImg;draw();return}
+    if(ic){grab();t.icon=ic.dataset.ic;if(!isNew)pickImg=false;draw();return}
     if(dy){grab();const i=+dy.dataset.day,ds=new Set(t.rec.days||[]);ds.has(i)?ds.delete(i):ds.add(i);t.rec.days=[...ds];t.rec.type='weekly';draw();return}
     if(e.target.closest('[data-save]')){grab();t.name=t.name.trim();
       if(!t.name){modal.querySelector('#err').textContent='Donne un nom à la tâche.';return}
@@ -1130,8 +1141,9 @@ function weAdd(kind){kind=kind||'act';let ed=false,cur='';
       x.kind=kind;if(ed){(S.weCustom||(S.weCustom=[])).push(x);save();draw();return}weHist(x);add(x);return}
     if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
 function weEdit(x){let cur=x.img;
-  open('<h3>Modifier</h3><label class="fld" for="weT">Texte</label><input class="inp" id="weT" maxlength="50" value="'+esc(x.text)+'">'+emoRow('data-wic',isCus(cur)?cur:'')+'<span class="fld">Ou une image</span><div class="wepick sm">'+WEPICS().map(k=>'<button class="wpk'+(k===cur?' on':'')+'" data-wic="'+k+'">'+pic(k)+'</button>').join('')+'</div><div class="row"><button class="pbtn red" data-del style="margin-right:auto">Retirer</button><button class="pbtn ghost" data-close>Annuler</button><button class="pbtn" data-save>Enregistrer</button></div>');
-  modal.onclick=e=>{const ic=e.target.closest('[data-wic]');if(ic){cur=ic.getAttribute('data-wic')||cur;modal.querySelectorAll('[data-wic]').forEach(b=>b.classList.toggle('on',b===ic));return}
+  open('<h3>Modifier</h3><label class="fld" for="weT">Texte</label><input class="inp" id="weT" maxlength="50" value="'+esc(x.text)+'">'+emoRow('data-wic',isCus(cur)?cur:'')+'<span class="fld">Ou une image</span><div class="wepick sm">'+WEPICS().map(k=>'<button class="wpk'+(k===cur?' on':'')+'" data-wic="'+k+'">'+pic(k)+'</button>').join('')+'</div><button class="tmb" data-wmove style="margin-top:10px">↪️ Déplacer vers '+(weKind(x)==='task'?'Activités':'Tâches du weekend')+'</button><div class="row"><button class="pbtn red" data-del style="margin-right:auto">Retirer</button><button class="pbtn ghost" data-close>Annuler</button><button class="pbtn" data-save>Enregistrer</button></div>');
+  modal.onclick=e=>{if(e.target.closest('[data-wmove]')){x.kind=weKind(x)==='task'?'act':'task';save();close();render();toast(x.kind==='task'?'Déplacé dans les tâches':'Déplacé dans les activités');return}
+    const ic=e.target.closest('[data-wic]');if(ic){cur=ic.getAttribute('data-wic')||cur;modal.querySelectorAll('[data-wic]').forEach(b=>b.classList.toggle('on',b===ic));return}
     if(e.target.closest('[data-save]')){x.text=modal.querySelector('#weT').value.trim();x.img=cur||'emo:🌟';weHist(x);save();close();render();return}
     if(e.target.closest('[data-del]')){S.we.items=S.we.items.filter(y=>y!==x);save();close();render();return}
     if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
@@ -1447,9 +1459,11 @@ main.addEventListener('click',e=>{
   if(e.target.closest('#gClear')){open('<h3>Tout décocher?</h3><p>Plus aucun aliment ne sera coché.</p><div class="row"><button class="pbtn ghost" data-close>Annuler</button><button class="pbtn red" data-ok>Effacer</button></div>');modal.onclick=ev2=>{if(ev2.target.closest('[data-ok]')){S.grocery=[];save();close();render()}else if(ev2.target.closest('[data-close]')||ev2.target.id==='mbg')close()};return}
 });
 let dragT=null,drag=null,dsx=0,dsy=0;
+function roomMenu(rid){const r=room(rid);open('<div class="tmenu"><h3 style="color:'+r.c+'">'+esc(r.name)+'</h3><button class="tmb" data-addhere>➕ Ajouter une tâche ici</button><p class="note" style="margin:0">Pour changer l’ordre des pièces : garde le doigt sur le nom et glisse.</p><button class="pbtn ghost" data-close>Fermer</button></div>');
+  modal.onclick=e=>{if(e.target.closest('[data-addhere]')){close();newTaskRoom=rid;editTask(null);return}if(e.target.closest('[data-close]')||e.target.id==='mbg')close()}}
 main.addEventListener('pointerdown',e=>{const h2=e.target.closest('.rooms .room h2');if(!h2||view!=='today')return;const sec=h2.parentNode;dsx=e.clientX;dsy=e.clientY;clearTimeout(dragT);dragT=setTimeout(()=>{drag={sec};sec.classList.add('dragging');document.body.classList.add('dragmode');try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},450)});
-main.addEventListener('pointermove',e=>{if(!drag){if(dragT&&Math.hypot(e.clientX-dsx,e.clientY-dsy)>12){clearTimeout(dragT);dragT=null}return}e.preventDefault();const el=document.elementFromPoint(e.clientX,e.clientY),over=el&&el.closest('.rooms .room');if(over&&over!==drag.sec){const b=over.getBoundingClientRect(),list=[...over.parentNode.children],before=list.indexOf(drag.sec)>list.indexOf(over);over.parentNode.insertBefore(drag.sec,before?over:over.nextSibling)}});
-const endDrag=()=>{clearTimeout(dragT);dragT=null;if(!drag)return;drag.sec.classList.remove('dragging');document.body.classList.remove('dragmode');const ids=[...main.querySelectorAll('.rooms .room')].map(s=>s.dataset.room),all=roomsSorted().map(r=>r.id);const out=[];let k=0;all.forEach(id=>{out.push(ids.includes(id)?ids[k++]:id)});S.roomOrder=out;drag=null;save();render()};
+main.addEventListener('pointermove',e=>{if(!drag){if(dragT&&Math.hypot(e.clientX-dsx,e.clientY-dsy)>12){clearTimeout(dragT);dragT=null}return}e.preventDefault();const el=document.elementFromPoint(e.clientX,e.clientY),over=el&&el.closest('.rooms .room');if(over&&over!==drag.sec){const b=over.getBoundingClientRect(),list=[...over.parentNode.children],before=list.indexOf(drag.sec)>list.indexOf(over);over.parentNode.insertBefore(drag.sec,before?over:over.nextSibling);drag.moved=true}});
+const endDrag=()=>{clearTimeout(dragT);dragT=null;if(!drag)return;drag.sec.classList.remove('dragging');document.body.classList.remove('dragmode');if(!drag.moved){const rid=drag.sec.dataset.room;drag=null;roomMenu(rid);return}const ids=[...main.querySelectorAll('.rooms .room')].map(s=>s.dataset.room),all=roomsSorted().map(r=>r.id);const out=[];let k=0;all.forEach(id=>{out.push(ids.includes(id)?ids[k++]:id)});S.roomOrder=out;drag=null;save();render()};
 main.addEventListener('pointerup',endDrag);main.addEventListener('pointercancel',endDrag);
 main.addEventListener('contextmenu',e=>{if(e.target.closest('.rooms .room h2'))e.preventDefault()});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bTxt'){document.getElementById('bAdd').click();return}if(e.target.id==='gTxt'&&e.key==='Enter')addTxt()});
@@ -1538,6 +1552,7 @@ main.addEventListener('click',e=>{
   const tdb=e.target.closest('[data-td]');if(tdb){editTodo(S.todos.find(y=>y.id===tdb.dataset.td));return}
   if(e.target.closest('#addTodo')){editTodo(null);return}
   const w=e.target.closest('[data-who]');if(w){didWho=w.dataset.who;render();return}
+  const wg=e.target.closest('main [data-who-go]');if(wg){didWho=wg.dataset.whoGo;render();window.scrollTo(0,0);return}
   const ed=e.target.closest('[data-edit]');if(ed){editTask(S.tasks.find(x=>x.id===ed.dataset.edit));return}
   if(e.target.id==='addTask'){editTask(null);return}
   if(e.target.id==='closeAdmin'){view='home';render();return}
@@ -1872,6 +1887,18 @@ main .qrow.optrow{grid-template-columns:auto 1fr auto!important;align-items:cent
 .modal:has(.icons) .emob{width:38px;height:38px;font-size:22px}
 .modal:has(.icons) .days button{width:38px;height:38px;font-size:14px}
 .modal:has(.srow) .srow .sp{width:40px;height:40px}.modal:has(.srow) .mini2{width:34px;height:34px;min-height:34px}
+
+.modal:has(.curimg),.modal:has(.curimg){max-width:780px;padding:16px 20px}
+.modal:has(.curimg) h3,.modal:has(.curimg) h3{font-size:22px;margin:0 0 6px}
+.modal:has(.curimg) .icons,.modal:has(.curimg) .icons{grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}
+.modal:has(.curimg) .icons button{padding:3px;border-width:2px;border-radius:10px}
+.modal:has(.curimg) .fld,.modal:has(.curimg) .fld{margin:10px 0 4px;font-size:14px}
+.modal:has(.curimg) .inp,.modal:has(.curimg) .inp{min-height:40px;font-size:15px;padding:6px 12px}
+.modal:has(.curimg) .opt,.modal:has(.curimg) .opt{min-height:40px;padding:6px 10px;font-size:15px;border-width:1px}
+.modal:has(.curimg) .pbtn,.modal:has(.curimg) .pbtn{min-height:40px;font-size:15px;padding:6px 16px}
+.modal:has(.curimg) .emob{width:38px;height:38px;font-size:22px}
+.modal:has(.curimg) .days button{width:38px;height:38px;font-size:14px}
+.modal:has(.curimg) .srow .sp{width:40px;height:40px}.modal:has(.curimg) .mini2{width:34px;height:34px;min-height:34px}
 .modal:has(.icons) .icons{max-height:min(34vh,300px);overflow:auto;padding:2px}
 .wesec{margin:0 0 18px}.wesec h2{display:flex;align-items:center;gap:12px;font:500 22px/1.2 'Gentium Book Plus',serif;margin:6px 0 10px;color:var(--ink)}
 .weplus.sm{width:44px;height:44px;font-size:30px;padding-bottom:3px;box-shadow:0 2px 6px rgba(60,80,60,.2)}
@@ -1880,6 +1907,15 @@ main .qrow.optrow{grid-template-columns:auto 1fr auto!important;align-items:cent
 .wecard img{width:64px!important;height:64px!important}
 .wecard .wechk{width:22px!important;height:22px!important;top:6px!important;right:6px!important}.wecard.done .wechk::after{font-size:13px!important}
 .mini img{width:44px;height:44px;object-fit:contain}
+.curimg{display:flex;align-items:center;gap:12px}.curimg svg,.curimg img{width:56px;height:56px;object-fit:contain}
+.mvrooms{display:flex;flex-wrap:wrap;gap:8px}.mvr{border:1.5px solid color-mix(in srgb,var(--c) 55%,#fff);color:var(--c);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px}.mvr.on{background:color-mix(in srgb,var(--c) 15%,#fff);font-weight:600}
+.allgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.acol{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.ahd{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0 0 8px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink)}
+.ahd span{font:400 21px/1.2 var(--serif)}.ahd small{margin-left:auto;color:var(--muted);font-size:13px}
+.acol h4{font-size:13px;color:var(--muted);font-weight:500;margin:10px 0 4px}
+.arow{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px;line-height:1.2}.arow svg,.arow img{flex:0 0 28px;width:28px;height:28px;object-fit:contain}.arow b{margin-left:auto;color:var(--sauge);font-size:13px}
+.aem{flex:0 0 28px;text-align:center;color:#6B5A3E;font-weight:700}.anone{color:var(--muted);font-size:13px;margin:2px 0}
 </style>
 <script>if('serviceWorker' in navigator&&/github\.io$|^localhost$/.test(location.hostname)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
